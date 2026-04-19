@@ -1,0 +1,391 @@
+# Copyright IBM Corp. All Rights Reserved.
+#
+# SPDX-License-Identifier: Apache-2.0
+
+version: "3.8"
+
+x-project-root: &project-root
+  PROJECT_ROOT: ${PWD}
+
+services:
+  ca-orderer:
+    image: hyperledger/fabric-ca:1.5
+    container_name: ca.orderer.example.com
+    environment:
+      <<: *project-root
+      FABRIC_CA_HOME: /etc/hyperledger/fabric-ca-server
+      FABRIC_CA_SERVER_CA_NAME: ca-orderer
+      FABRIC_CA_SERVER_TLS_ENABLED: "true"
+      FABRIC_CA_SERVER_PORT: 7054
+    ports:
+      - "7054:7054"
+    volumes:
+      - ${PROJECT_ROOT:-../..}/blockchain_network/organizations/fabric-ca/orderer:/etc/hyperledger/fabric-ca-server
+    command: fabric-ca-server start -b admin:adminpw -d
+    restart: unless-stopped
+    networks:
+      - cpabe_net
+
+  ca-org1:
+    image: hyperledger/fabric-ca:1.5
+    container_name: ca.org1.example.com
+    environment:
+      <<: *project-root
+      FABRIC_CA_HOME: /etc/hyperledger/fabric-ca-server
+      FABRIC_CA_SERVER_CA_NAME: ca-org1
+      FABRIC_CA_SERVER_TLS_ENABLED: "true"
+      FABRIC_CA_SERVER_PORT: 7055
+    ports:
+      - "7055:7055"
+    volumes:
+      - ${PROJECT_ROOT:-../..}/blockchain_network/organizations/fabric-ca/org1:/etc/hyperledger/fabric-ca-server
+    command: fabric-ca-server start -b admin:adminpw -d
+    restart: unless-stopped
+    networks:
+      - cpabe_net
+
+  ca-org2:
+    image: hyperledger/fabric-ca:1.5
+    container_name: ca.org2.example.com
+    environment:
+      <<: *project-root
+      FABRIC_CA_HOME: /etc/hyperledger/fabric-ca-server
+      FABRIC_CA_SERVER_CA_NAME: ca-org2
+      FABRIC_CA_SERVER_TLS_ENABLED: "true"
+      FABRIC_CA_SERVER_PORT: 7056
+    ports:
+      - "7056:7056"
+    volumes:
+      - ${PROJECT_ROOT:-../..}/blockchain_network/organizations/fabric-ca/org2:/etc/hyperledger/fabric-ca-server
+    command: fabric-ca-server start -b admin:adminpw -d
+    restart: unless-stopped
+    networks:
+      - cpabe_net
+
+  ca-org3:
+    image: hyperledger/fabric-ca:1.5
+    container_name: ca.org3.example.com
+    environment:
+      <<: *project-root
+      FABRIC_CA_HOME: /etc/hyperledger/fabric-ca-server
+      FABRIC_CA_SERVER_CA_NAME: ca-org3
+      FABRIC_CA_SERVER_TLS_ENABLED: "true"
+      FABRIC_CA_SERVER_PORT: 7057
+    ports:
+      - "7057:7057"
+    volumes:
+      - ${PROJECT_ROOT:-../..}/blockchain_network/organizations/fabric-ca/org3:/etc/hyperledger/fabric-ca-server
+    command: fabric-ca-server start -b admin:adminpw -d
+    restart: unless-stopped
+    networks:
+      - cpabe_net
+
+  ca-org4:
+    image: hyperledger/fabric-ca:1.5
+    container_name: ca.org4.example.com
+    environment:
+      <<: *project-root
+      FABRIC_CA_HOME: /etc/hyperledger/fabric-ca-server
+      FABRIC_CA_SERVER_CA_NAME: ca-org4
+      FABRIC_CA_SERVER_TLS_ENABLED: "true"
+      FABRIC_CA_SERVER_PORT: 7058
+    ports:
+      - "7058:7058"
+    volumes:
+      - ${PROJECT_ROOT:-../..}/blockchain_network/organizations/fabric-ca/org4:/etc/hyperledger/fabric-ca-server
+    command: fabric-ca-server start -b admin:adminpw -d
+    restart: unless-stopped
+    networks:
+      - cpabe_net
+
+  ca-org5:
+    image: hyperledger/fabric-ca:1.5
+    container_name: ca.org5.example.com
+    environment:
+      <<: *project-root
+      FABRIC_CA_HOME: /etc/hyperledger/fabric-ca-server
+      FABRIC_CA_SERVER_CA_NAME: ca-org5
+      FABRIC_CA_SERVER_TLS_ENABLED: "true"
+      FABRIC_CA_SERVER_PORT: 7059
+    ports:
+      - "7059:7059"
+    volumes:
+      - ${PROJECT_ROOT:-../..}/blockchain_network/organizations/fabric-ca/org5:/etc/hyperledger/fabric-ca-server
+    command: fabric-ca-server start -b admin:adminpw -d
+    restart: unless-stopped
+    networks:
+      - cpabe_net
+
+  ca-org6:
+    image: hyperledger/fabric-ca:1.5
+    container_name: ca.org6.example.com
+    environment:
+      <<: *project-root
+      FABRIC_CA_HOME: /etc/hyperledger/fabric-ca-server
+      FABRIC_CA_SERVER_CA_NAME: ca-org6
+      FABRIC_CA_SERVER_TLS_ENABLED: "true"
+      FABRIC_CA_SERVER_PORT: 7060
+    ports:
+      - "7060:7060"
+    volumes:
+      - ${PROJECT_ROOT:-../..}/blockchain_network/organizations/fabric-ca/org6:/etc/hyperledger/fabric-ca-server
+    command: fabric-ca-server start -b admin:adminpw -d
+    restart: unless-stopped
+    networks:
+      - cpabe_net
+
+  ca-org7:
+    image: hyperledger/fabric-ca:1.5
+    container_name: ca.org7.example.com
+    environment:
+      <<: *project-root
+      FABRIC_CA_HOME: /etc/hyperledger/fabric-ca-server
+      FABRIC_CA_SERVER_CA_NAME: ca-org7
+      FABRIC_CA_SERVER_TLS_ENABLED: "true"
+      FABRIC_CA_SERVER_PORT: 7061
+    ports:
+      - "7061:7061"
+    volumes:
+      - ${PROJECT_ROOT:-../..}/blockchain_network/organizations/fabric-ca/org7:/etc/hyperledger/fabric-ca-server
+    command: fabric-ca-server start -b admin:adminpw -d
+    restart: unless-stopped
+    networks:
+      - cpabe_net
+
+  ca-org8:
+    image: hyperledger/fabric-ca:1.5
+    container_name: ca.org8.example.com
+    environment:
+      <<: *project-root
+      FABRIC_CA_HOME: /etc/hyperledger/fabric-ca-server
+      FABRIC_CA_SERVER_CA_NAME: ca-org8
+      FABRIC_CA_SERVER_TLS_ENABLED: "true"
+      FABRIC_CA_SERVER_PORT: 7062
+    ports:
+      - "7062:7062"
+    volumes:
+      - ${PROJECT_ROOT:-../..}/blockchain_network/organizations/fabric-ca/org8:/etc/hyperledger/fabric-ca-server
+    command: fabric-ca-server start -b admin:adminpw -d
+    restart: unless-stopped
+    networks:
+      - cpabe_net
+
+  ca-org9:
+    image: hyperledger/fabric-ca:1.5
+    container_name: ca.org9.example.com
+    environment:
+      <<: *project-root
+      FABRIC_CA_HOME: /etc/hyperledger/fabric-ca-server
+      FABRIC_CA_SERVER_CA_NAME: ca-org9
+      FABRIC_CA_SERVER_TLS_ENABLED: "true"
+      FABRIC_CA_SERVER_PORT: 7063
+    ports:
+      - "7063:7063"
+    volumes:
+      - ${PROJECT_ROOT:-../..}/blockchain_network/organizations/fabric-ca/org9:/etc/hyperledger/fabric-ca-server
+    command: fabric-ca-server start -b admin:adminpw -d
+    restart: unless-stopped
+    networks:
+      - cpabe_net
+
+  ca-org10:
+    image: hyperledger/fabric-ca:1.5
+    container_name: ca.org10.example.com
+    environment:
+      <<: *project-root
+      FABRIC_CA_HOME: /etc/hyperledger/fabric-ca-server
+      FABRIC_CA_SERVER_CA_NAME: ca-org10
+      FABRIC_CA_SERVER_TLS_ENABLED: "true"
+      FABRIC_CA_SERVER_PORT: 7064
+    ports:
+      - "7064:7064"
+    volumes:
+      - ${PROJECT_ROOT:-../..}/blockchain_network/organizations/fabric-ca/org10:/etc/hyperledger/fabric-ca-server
+    command: fabric-ca-server start -b admin:adminpw -d
+    restart: unless-stopped
+    networks:
+      - cpabe_net
+
+  ca-org11:
+    image: hyperledger/fabric-ca:1.5
+    container_name: ca.org11.example.com
+    environment:
+      <<: *project-root
+      FABRIC_CA_HOME: /etc/hyperledger/fabric-ca-server
+      FABRIC_CA_SERVER_CA_NAME: ca-org11
+      FABRIC_CA_SERVER_TLS_ENABLED: "true"
+      FABRIC_CA_SERVER_PORT: 7065
+    ports:
+      - "7065:7065"
+    volumes:
+      - ${PROJECT_ROOT:-../..}/blockchain_network/organizations/fabric-ca/org11:/etc/hyperledger/fabric-ca-server
+    command: fabric-ca-server start -b admin:adminpw -d
+    restart: unless-stopped
+    networks:
+      - cpabe_net
+
+  ca-org12:
+    image: hyperledger/fabric-ca:1.5
+    container_name: ca.org12.example.com
+    environment:
+      <<: *project-root
+      FABRIC_CA_HOME: /etc/hyperledger/fabric-ca-server
+      FABRIC_CA_SERVER_CA_NAME: ca-org12
+      FABRIC_CA_SERVER_TLS_ENABLED: "true"
+      FABRIC_CA_SERVER_PORT: 7066
+    ports:
+      - "7066:7066"
+    volumes:
+      - ${PROJECT_ROOT:-../..}/blockchain_network/organizations/fabric-ca/org12:/etc/hyperledger/fabric-ca-server
+    command: fabric-ca-server start -b admin:adminpw -d
+    restart: unless-stopped
+    networks:
+      - cpabe_net
+
+  ca-org13:
+    image: hyperledger/fabric-ca:1.5
+    container_name: ca.org13.example.com
+    environment:
+      <<: *project-root
+      FABRIC_CA_HOME: /etc/hyperledger/fabric-ca-server
+      FABRIC_CA_SERVER_CA_NAME: ca-org13
+      FABRIC_CA_SERVER_TLS_ENABLED: "true"
+      FABRIC_CA_SERVER_PORT: 7067
+    ports:
+      - "7067:7067"
+    volumes:
+      - ${PROJECT_ROOT:-../..}/blockchain_network/organizations/fabric-ca/org13:/etc/hyperledger/fabric-ca-server
+    command: fabric-ca-server start -b admin:adminpw -d
+    restart: unless-stopped
+    networks:
+      - cpabe_net
+
+  ca-org14:
+    image: hyperledger/fabric-ca:1.5
+    container_name: ca.org14.example.com
+    environment:
+      <<: *project-root
+      FABRIC_CA_HOME: /etc/hyperledger/fabric-ca-server
+      FABRIC_CA_SERVER_CA_NAME: ca-org14
+      FABRIC_CA_SERVER_TLS_ENABLED: "true"
+      FABRIC_CA_SERVER_PORT: 7068
+    ports:
+      - "7068:7068"
+    volumes:
+      - ${PROJECT_ROOT:-../..}/blockchain_network/organizations/fabric-ca/org14:/etc/hyperledger/fabric-ca-server
+    command: fabric-ca-server start -b admin:adminpw -d
+    restart: unless-stopped
+    networks:
+      - cpabe_net
+
+  ca-org15:
+    image: hyperledger/fabric-ca:1.5
+    container_name: ca.org15.example.com
+    environment:
+      <<: *project-root
+      FABRIC_CA_HOME: /etc/hyperledger/fabric-ca-server
+      FABRIC_CA_SERVER_CA_NAME: ca-org15
+      FABRIC_CA_SERVER_TLS_ENABLED: "true"
+      FABRIC_CA_SERVER_PORT: 7069
+    ports:
+      - "7069:7069"
+    volumes:
+      - ${PROJECT_ROOT:-../..}/blockchain_network/organizations/fabric-ca/org15:/etc/hyperledger/fabric-ca-server
+    command: fabric-ca-server start -b admin:adminpw -d
+    restart: unless-stopped
+    networks:
+      - cpabe_net
+
+  ca-org16:
+    image: hyperledger/fabric-ca:1.5
+    container_name: ca.org16.example.com
+    environment:
+      <<: *project-root
+      FABRIC_CA_HOME: /etc/hyperledger/fabric-ca-server
+      FABRIC_CA_SERVER_CA_NAME: ca-org16
+      FABRIC_CA_SERVER_TLS_ENABLED: "true"
+      FABRIC_CA_SERVER_PORT: 7070
+    ports:
+      - "7070:7070"
+    volumes:
+      - ${PROJECT_ROOT:-../..}/blockchain_network/organizations/fabric-ca/org16:/etc/hyperledger/fabric-ca-server
+    command: fabric-ca-server start -b admin:adminpw -d
+    restart: unless-stopped
+    networks:
+      - cpabe_net
+
+  ca-org17:
+    image: hyperledger/fabric-ca:1.5
+    container_name: ca.org17.example.com
+    environment:
+      <<: *project-root
+      FABRIC_CA_HOME: /etc/hyperledger/fabric-ca-server
+      FABRIC_CA_SERVER_CA_NAME: ca-org17
+      FABRIC_CA_SERVER_TLS_ENABLED: "true"
+      FABRIC_CA_SERVER_PORT: 7071
+    ports:
+      - "7071:7071"
+    volumes:
+      - ${PROJECT_ROOT:-../..}/blockchain_network/organizations/fabric-ca/org17:/etc/hyperledger/fabric-ca-server
+    command: fabric-ca-server start -b admin:adminpw -d
+    restart: unless-stopped
+    networks:
+      - cpabe_net
+
+  ca-org18:
+    image: hyperledger/fabric-ca:1.5
+    container_name: ca.org18.example.com
+    environment:
+      <<: *project-root
+      FABRIC_CA_HOME: /etc/hyperledger/fabric-ca-server
+      FABRIC_CA_SERVER_CA_NAME: ca-org18
+      FABRIC_CA_SERVER_TLS_ENABLED: "true"
+      FABRIC_CA_SERVER_PORT: 7072
+    ports:
+      - "7072:7072"
+    volumes:
+      - ${PROJECT_ROOT:-../..}/blockchain_network/organizations/fabric-ca/org18:/etc/hyperledger/fabric-ca-server
+    command: fabric-ca-server start -b admin:adminpw -d
+    restart: unless-stopped
+    networks:
+      - cpabe_net
+
+  ca-org19:
+    image: hyperledger/fabric-ca:1.5
+    container_name: ca.org19.example.com
+    environment:
+      <<: *project-root
+      FABRIC_CA_HOME: /etc/hyperledger/fabric-ca-server
+      FABRIC_CA_SERVER_CA_NAME: ca-org19
+      FABRIC_CA_SERVER_TLS_ENABLED: "true"
+      FABRIC_CA_SERVER_PORT: 7073
+    ports:
+      - "7073:7073"
+    volumes:
+      - ${PROJECT_ROOT:-../..}/blockchain_network/organizations/fabric-ca/org19:/etc/hyperledger/fabric-ca-server
+    command: fabric-ca-server start -b admin:adminpw -d
+    restart: unless-stopped
+    networks:
+      - cpabe_net
+
+  ca-org20:
+    image: hyperledger/fabric-ca:1.5
+    container_name: ca.org20.example.com
+    environment:
+      <<: *project-root
+      FABRIC_CA_HOME: /etc/hyperledger/fabric-ca-server
+      FABRIC_CA_SERVER_CA_NAME: ca-org20
+      FABRIC_CA_SERVER_TLS_ENABLED: "true"
+      FABRIC_CA_SERVER_PORT: 7074
+    ports:
+      - "7074:7074"
+    volumes:
+      - ${PROJECT_ROOT:-../..}/blockchain_network/organizations/fabric-ca/org20:/etc/hyperledger/fabric-ca-server
+    command: fabric-ca-server start -b admin:adminpw -d
+    restart: unless-stopped
+    networks:
+      - cpabe_net
+
+networks:
+  cpabe_net:
+    name: cpabe_net

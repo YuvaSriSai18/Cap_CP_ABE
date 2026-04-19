@@ -1,0 +1,1081 @@
+version: '3.8'
+networks:
+  fabric:
+    name: fabric
+    external: true
+services:
+  orderer1.example.com:
+    container_name: orderer1.example.com
+    image: hyperledger/fabric-orderer:2.5
+    environment:
+      FABRIC_LOGGING_SPEC: INFO
+      ORDERER_GENERAL_LISTENADDRESS: 0.0.0.0
+      ORDERER_GENERAL_LISTENPORT: 7050
+      ORDERER_GENERAL_LOCALMSPID: OrdererMSP
+      ORDERER_GENERAL_LOCALMSPDIR: /var/hyperledger/orderer/msp
+      ORDERER_GENERAL_TLS_ENABLED: 'true'
+      ORDERER_GENERAL_TLS_PRIVATEKEY: /var/hyperledger/orderer/tls/server.key
+      ORDERER_GENERAL_TLS_CERTIFICATE: /var/hyperledger/orderer/tls/server.crt
+      ORDERER_GENERAL_TLS_ROOTCAS: '[/var/hyperledger/orderer/tls/ca.crt]'
+      ORDERER_GENERAL_BOOTSTRAPMETHOD: file
+      ORDERER_GENERAL_GENESISMETHOD: file
+      ORDERER_GENERAL_GENESISFILE: /var/hyperledger/orderer/orderer.genesis.block
+      ORDERER_CHANNELPARTICIPATION_ENABLED: 'true'
+      ORDERER_ADMIN_LISTENADDRESS: 0.0.0.0:7053
+    volumes:
+    - ../system-genesis-block/genesis.block:/var/hyperledger/orderer/orderer.genesis.block
+    - ../organizations/ordererOrganizations/example.com/orderers/orderer1.example.com/msp:/var/hyperledger/orderer/msp
+    - ../organizations/ordererOrganizations/example.com/orderers/orderer1.example.com/tls:/var/hyperledger/orderer/tls
+    ports:
+    - 7050:7050
+    - 7053:7053
+    networks:
+    - fabric
+  orderer2.example.com:
+    container_name: orderer2.example.com
+    image: hyperledger/fabric-orderer:2.5
+    environment:
+      FABRIC_LOGGING_SPEC: INFO
+      ORDERER_GENERAL_LISTENADDRESS: 0.0.0.0
+      ORDERER_GENERAL_LISTENPORT: 8050
+      ORDERER_GENERAL_LOCALMSPID: OrdererMSP
+      ORDERER_GENERAL_LOCALMSPDIR: /var/hyperledger/orderer/msp
+      ORDERER_GENERAL_TLS_ENABLED: 'true'
+      ORDERER_GENERAL_TLS_PRIVATEKEY: /var/hyperledger/orderer/tls/server.key
+      ORDERER_GENERAL_TLS_CERTIFICATE: /var/hyperledger/orderer/tls/server.crt
+      ORDERER_GENERAL_TLS_ROOTCAS: '[/var/hyperledger/orderer/tls/ca.crt]'
+      ORDERER_GENERAL_BOOTSTRAPMETHOD: file
+      ORDERER_GENERAL_GENESISMETHOD: file
+      ORDERER_GENERAL_GENESISFILE: /var/hyperledger/orderer/orderer.genesis.block
+      ORDERER_CHANNELPARTICIPATION_ENABLED: 'true'
+      ORDERER_ADMIN_LISTENADDRESS: 0.0.0.0:7053
+    volumes:
+    - ../system-genesis-block/genesis.block:/var/hyperledger/orderer/orderer.genesis.block
+    - ../organizations/ordererOrganizations/example.com/orderers/orderer2.example.com/msp:/var/hyperledger/orderer/msp
+    - ../organizations/ordererOrganizations/example.com/orderers/orderer2.example.com/tls:/var/hyperledger/orderer/tls
+    ports:
+    - 8050:8050
+    - 8053:7053
+    networks:
+    - fabric
+  orderer3.example.com:
+    container_name: orderer3.example.com
+    image: hyperledger/fabric-orderer:2.5
+    environment:
+      FABRIC_LOGGING_SPEC: INFO
+      ORDERER_GENERAL_LISTENADDRESS: 0.0.0.0
+      ORDERER_GENERAL_LISTENPORT: 9050
+      ORDERER_GENERAL_LOCALMSPID: OrdererMSP
+      ORDERER_GENERAL_LOCALMSPDIR: /var/hyperledger/orderer/msp
+      ORDERER_GENERAL_TLS_ENABLED: 'true'
+      ORDERER_GENERAL_TLS_PRIVATEKEY: /var/hyperledger/orderer/tls/server.key
+      ORDERER_GENERAL_TLS_CERTIFICATE: /var/hyperledger/orderer/tls/server.crt
+      ORDERER_GENERAL_TLS_ROOTCAS: '[/var/hyperledger/orderer/tls/ca.crt]'
+      ORDERER_GENERAL_BOOTSTRAPMETHOD: file
+      ORDERER_GENERAL_GENESISMETHOD: file
+      ORDERER_GENERAL_GENESISFILE: /var/hyperledger/orderer/orderer.genesis.block
+      ORDERER_CHANNELPARTICIPATION_ENABLED: 'true'
+      ORDERER_ADMIN_LISTENADDRESS: 0.0.0.0:7053
+    volumes:
+    - ../system-genesis-block/genesis.block:/var/hyperledger/orderer/orderer.genesis.block
+    - ../organizations/ordererOrganizations/example.com/orderers/orderer3.example.com/msp:/var/hyperledger/orderer/msp
+    - ../organizations/ordererOrganizations/example.com/orderers/orderer3.example.com/tls:/var/hyperledger/orderer/tls
+    ports:
+    - 9050:9050
+    - 9053:7053
+    networks:
+    - fabric
+  orderer4.example.com:
+    container_name: orderer4.example.com
+    image: hyperledger/fabric-orderer:2.5
+    environment:
+      FABRIC_LOGGING_SPEC: INFO
+      ORDERER_GENERAL_LISTENADDRESS: 0.0.0.0
+      ORDERER_GENERAL_LISTENPORT: 10050
+      ORDERER_GENERAL_LOCALMSPID: OrdererMSP
+      ORDERER_GENERAL_LOCALMSPDIR: /var/hyperledger/orderer/msp
+      ORDERER_GENERAL_TLS_ENABLED: 'true'
+      ORDERER_GENERAL_TLS_PRIVATEKEY: /var/hyperledger/orderer/tls/server.key
+      ORDERER_GENERAL_TLS_CERTIFICATE: /var/hyperledger/orderer/tls/server.crt
+      ORDERER_GENERAL_TLS_ROOTCAS: '[/var/hyperledger/orderer/tls/ca.crt]'
+      ORDERER_GENERAL_BOOTSTRAPMETHOD: file
+      ORDERER_GENERAL_GENESISMETHOD: file
+      ORDERER_GENERAL_GENESISFILE: /var/hyperledger/orderer/orderer.genesis.block
+      ORDERER_CHANNELPARTICIPATION_ENABLED: 'true'
+      ORDERER_ADMIN_LISTENADDRESS: 0.0.0.0:7053
+    volumes:
+    - ../system-genesis-block/genesis.block:/var/hyperledger/orderer/orderer.genesis.block
+    - ../organizations/ordererOrganizations/example.com/orderers/orderer4.example.com/msp:/var/hyperledger/orderer/msp
+    - ../organizations/ordererOrganizations/example.com/orderers/orderer4.example.com/tls:/var/hyperledger/orderer/tls
+    ports:
+    - 10050:10050
+    - 10053:7053
+    networks:
+    - fabric
+  orderer5.example.com:
+    container_name: orderer5.example.com
+    image: hyperledger/fabric-orderer:2.5
+    environment:
+      FABRIC_LOGGING_SPEC: INFO
+      ORDERER_GENERAL_LISTENADDRESS: 0.0.0.0
+      ORDERER_GENERAL_LISTENPORT: 11050
+      ORDERER_GENERAL_LOCALMSPID: OrdererMSP
+      ORDERER_GENERAL_LOCALMSPDIR: /var/hyperledger/orderer/msp
+      ORDERER_GENERAL_TLS_ENABLED: 'true'
+      ORDERER_GENERAL_TLS_PRIVATEKEY: /var/hyperledger/orderer/tls/server.key
+      ORDERER_GENERAL_TLS_CERTIFICATE: /var/hyperledger/orderer/tls/server.crt
+      ORDERER_GENERAL_TLS_ROOTCAS: '[/var/hyperledger/orderer/tls/ca.crt]'
+      ORDERER_GENERAL_BOOTSTRAPMETHOD: file
+      ORDERER_GENERAL_GENESISMETHOD: file
+      ORDERER_GENERAL_GENESISFILE: /var/hyperledger/orderer/orderer.genesis.block
+      ORDERER_CHANNELPARTICIPATION_ENABLED: 'true'
+      ORDERER_ADMIN_LISTENADDRESS: 0.0.0.0:7053
+    volumes:
+    - ../system-genesis-block/genesis.block:/var/hyperledger/orderer/orderer.genesis.block
+    - ../organizations/ordererOrganizations/example.com/orderers/orderer5.example.com/msp:/var/hyperledger/orderer/msp
+    - ../organizations/ordererOrganizations/example.com/orderers/orderer5.example.com/tls:/var/hyperledger/orderer/tls
+    ports:
+    - 11050:11050
+    - 11053:7053
+    networks:
+    - fabric
+  couchdb0.org1.example.com:
+    container_name: couchdb0.org1.example.com
+    image: couchdb:3.3.2
+    environment:
+      COUCHDB_USER: admin
+      COUCHDB_PASSWORD: adminpw
+    ports:
+    - 5984:5984
+    networks:
+    - fabric
+  couchdb0.org2.example.com:
+    container_name: couchdb0.org2.example.com
+    image: couchdb:3.3.2
+    environment:
+      COUCHDB_USER: admin
+      COUCHDB_PASSWORD: adminpw
+    ports:
+    - 5985:5984
+    networks:
+    - fabric
+  couchdb0.org3.example.com:
+    container_name: couchdb0.org3.example.com
+    image: couchdb:3.3.2
+    environment:
+      COUCHDB_USER: admin
+      COUCHDB_PASSWORD: adminpw
+    ports:
+    - 5986:5984
+    networks:
+    - fabric
+  couchdb0.org4.example.com:
+    container_name: couchdb0.org4.example.com
+    image: couchdb:3.3.2
+    environment:
+      COUCHDB_USER: admin
+      COUCHDB_PASSWORD: adminpw
+    ports:
+    - 5987:5984
+    networks:
+    - fabric
+  couchdb0.org5.example.com:
+    container_name: couchdb0.org5.example.com
+    image: couchdb:3.3.2
+    environment:
+      COUCHDB_USER: admin
+      COUCHDB_PASSWORD: adminpw
+    ports:
+    - 5988:5984
+    networks:
+    - fabric
+  couchdb0.org6.example.com:
+    container_name: couchdb0.org6.example.com
+    image: couchdb:3.3.2
+    environment:
+      COUCHDB_USER: admin
+      COUCHDB_PASSWORD: adminpw
+    ports:
+    - 5989:5984
+    networks:
+    - fabric
+  couchdb0.org7.example.com:
+    container_name: couchdb0.org7.example.com
+    image: couchdb:3.3.2
+    environment:
+      COUCHDB_USER: admin
+      COUCHDB_PASSWORD: adminpw
+    ports:
+    - 5990:5984
+    networks:
+    - fabric
+  couchdb0.org8.example.com:
+    container_name: couchdb0.org8.example.com
+    image: couchdb:3.3.2
+    environment:
+      COUCHDB_USER: admin
+      COUCHDB_PASSWORD: adminpw
+    ports:
+    - 5991:5984
+    networks:
+    - fabric
+  couchdb0.org9.example.com:
+    container_name: couchdb0.org9.example.com
+    image: couchdb:3.3.2
+    environment:
+      COUCHDB_USER: admin
+      COUCHDB_PASSWORD: adminpw
+    ports:
+    - 5992:5984
+    networks:
+    - fabric
+  couchdb0.org10.example.com:
+    container_name: couchdb0.org10.example.com
+    image: couchdb:3.3.2
+    environment:
+      COUCHDB_USER: admin
+      COUCHDB_PASSWORD: adminpw
+    ports:
+    - 5993:5984
+    networks:
+    - fabric
+  couchdb0.org11.example.com:
+    container_name: couchdb0.org11.example.com
+    image: couchdb:3.3.2
+    environment:
+      COUCHDB_USER: admin
+      COUCHDB_PASSWORD: adminpw
+    ports:
+    - 5994:5984
+    networks:
+    - fabric
+  couchdb0.org12.example.com:
+    container_name: couchdb0.org12.example.com
+    image: couchdb:3.3.2
+    environment:
+      COUCHDB_USER: admin
+      COUCHDB_PASSWORD: adminpw
+    ports:
+    - 5995:5984
+    networks:
+    - fabric
+  couchdb0.org13.example.com:
+    container_name: couchdb0.org13.example.com
+    image: couchdb:3.3.2
+    environment:
+      COUCHDB_USER: admin
+      COUCHDB_PASSWORD: adminpw
+    ports:
+    - 5996:5984
+    networks:
+    - fabric
+  couchdb0.org14.example.com:
+    container_name: couchdb0.org14.example.com
+    image: couchdb:3.3.2
+    environment:
+      COUCHDB_USER: admin
+      COUCHDB_PASSWORD: adminpw
+    ports:
+    - 5997:5984
+    networks:
+    - fabric
+  couchdb0.org15.example.com:
+    container_name: couchdb0.org15.example.com
+    image: couchdb:3.3.2
+    environment:
+      COUCHDB_USER: admin
+      COUCHDB_PASSWORD: adminpw
+    ports:
+    - 5998:5984
+    networks:
+    - fabric
+  couchdb0.org16.example.com:
+    container_name: couchdb0.org16.example.com
+    image: couchdb:3.3.2
+    environment:
+      COUCHDB_USER: admin
+      COUCHDB_PASSWORD: adminpw
+    ports:
+    - 5999:5984
+    networks:
+    - fabric
+  couchdb0.org17.example.com:
+    container_name: couchdb0.org17.example.com
+    image: couchdb:3.3.2
+    environment:
+      COUCHDB_USER: admin
+      COUCHDB_PASSWORD: adminpw
+    ports:
+    - 6000:5984
+    networks:
+    - fabric
+  couchdb0.org18.example.com:
+    container_name: couchdb0.org18.example.com
+    image: couchdb:3.3.2
+    environment:
+      COUCHDB_USER: admin
+      COUCHDB_PASSWORD: adminpw
+    ports:
+    - 6001:5984
+    networks:
+    - fabric
+  couchdb0.org19.example.com:
+    container_name: couchdb0.org19.example.com
+    image: couchdb:3.3.2
+    environment:
+      COUCHDB_USER: admin
+      COUCHDB_PASSWORD: adminpw
+    ports:
+    - 6002:5984
+    networks:
+    - fabric
+  couchdb0.org20.example.com:
+    container_name: couchdb0.org20.example.com
+    image: couchdb:3.3.2
+    environment:
+      COUCHDB_USER: admin
+      COUCHDB_PASSWORD: adminpw
+    ports:
+    - 6003:5984
+    networks:
+    - fabric
+  peer0.org1.example.com:
+    container_name: peer0.org1.example.com
+    image: hyperledger/fabric-peer:2.5
+    environment:
+      FABRIC_LOGGING_SPEC: INFO
+      FABRIC_CFG_PATH: /etc/hyperledger/peercfg
+      CORE_PEER_TLS_ENABLED: 'true'
+      CORE_PEER_ADDRESS: peer0.org1.example.com:7051
+      CORE_PEER_GOSSIP_EXTERNALENDPOINT: peer0.org1.example.com:7051
+      CORE_PEER_GOSSIP_BOOTSTRAP: peer0.org1.example.com:7051
+      CORE_PEER_LISTENADDRESS: 0.0.0.0:7051
+      CORE_PEER_CHAINCODELISTENADDRESS: 0.0.0.0:7052
+      CORE_PEER_CHAINCODEADDRESS: peer0.org1.example.com:7052
+      CORE_PEER_LOCALMSPID: Org1MSP
+      CORE_PEER_MSPCONFIGPATH: /etc/hyperledger/fabric/msp
+      CORE_PEER_TLS_CERT_FILE: /etc/hyperledger/fabric/tls/server.crt
+      CORE_PEER_TLS_KEY_FILE: /etc/hyperledger/fabric/tls/server.key
+      CORE_PEER_TLS_ROOTCERT_FILE: /etc/hyperledger/fabric/tls/ca.crt
+      CORE_CHAINCODE_MODE: net
+      CORE_VM_ENDPOINT: unix:///var/run/docker.sock
+      CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE: fabric
+      CORE_CHAINCODE_STARTUPTIMEOUT: 300s
+      CORE_LEDGER_STATE_STATEDATABASE: CouchDB
+      CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS: couchdb0.org1.example.com:5984
+      CORE_LEDGER_STATE_COUCHDBCONFIG_USERNAME: admin
+      CORE_LEDGER_STATE_COUCHDBCONFIG_PASSWORD: adminpw
+    ports:
+    - 7051:7051
+    volumes:
+    - ../binaries/config/core.yaml:/etc/hyperledger/peercfg/core.yaml
+    - ../organizations/peerOrganizations/org1.example.com/msp:/etc/hyperledger/fabric/msp
+    - ../organizations/peerOrganizations/org1.example.com/peers/peer0.org1.example.com/tls:/etc/hyperledger/fabric/tls
+    - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+    - couchdb0.org1.example.com
+    networks:
+    - fabric
+  peer0.org2.example.com:
+    container_name: peer0.org2.example.com
+    image: hyperledger/fabric-peer:2.5
+    environment:
+      FABRIC_LOGGING_SPEC: INFO
+      FABRIC_CFG_PATH: /etc/hyperledger/peercfg
+      CORE_PEER_TLS_ENABLED: 'true'
+      CORE_PEER_ADDRESS: peer0.org2.example.com:7051
+      CORE_PEER_GOSSIP_EXTERNALENDPOINT: peer0.org2.example.com:7051
+      CORE_PEER_GOSSIP_BOOTSTRAP: peer0.org2.example.com:7051
+      CORE_PEER_LISTENADDRESS: 0.0.0.0:7051
+      CORE_PEER_CHAINCODELISTENADDRESS: 0.0.0.0:7052
+      CORE_PEER_CHAINCODEADDRESS: peer0.org2.example.com:7052
+      CORE_PEER_LOCALMSPID: Org2MSP
+      CORE_PEER_MSPCONFIGPATH: /etc/hyperledger/fabric/msp
+      CORE_PEER_TLS_CERT_FILE: /etc/hyperledger/fabric/tls/server.crt
+      CORE_PEER_TLS_KEY_FILE: /etc/hyperledger/fabric/tls/server.key
+      CORE_PEER_TLS_ROOTCERT_FILE: /etc/hyperledger/fabric/tls/ca.crt
+      CORE_CHAINCODE_MODE: net
+      CORE_VM_ENDPOINT: unix:///var/run/docker.sock
+      CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE: fabric
+      CORE_CHAINCODE_STARTUPTIMEOUT: 300s
+      CORE_LEDGER_STATE_STATEDATABASE: CouchDB
+      CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS: couchdb0.org2.example.com:5984
+      CORE_LEDGER_STATE_COUCHDBCONFIG_USERNAME: admin
+      CORE_LEDGER_STATE_COUCHDBCONFIG_PASSWORD: adminpw
+    ports:
+    - 9051:7051
+    volumes:
+    - ../binaries/config/core.yaml:/etc/hyperledger/peercfg/core.yaml
+    - ../organizations/peerOrganizations/org2.example.com/msp:/etc/hyperledger/fabric/msp
+    - ../organizations/peerOrganizations/org2.example.com/peers/peer0.org2.example.com/tls:/etc/hyperledger/fabric/tls
+    - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+    - couchdb0.org2.example.com
+    networks:
+    - fabric
+  peer0.org3.example.com:
+    container_name: peer0.org3.example.com
+    image: hyperledger/fabric-peer:2.5
+    environment:
+      FABRIC_LOGGING_SPEC: INFO
+      FABRIC_CFG_PATH: /etc/hyperledger/peercfg
+      CORE_PEER_TLS_ENABLED: 'true'
+      CORE_PEER_ADDRESS: peer0.org3.example.com:7051
+      CORE_PEER_GOSSIP_EXTERNALENDPOINT: peer0.org3.example.com:7051
+      CORE_PEER_GOSSIP_BOOTSTRAP: peer0.org3.example.com:7051
+      CORE_PEER_LISTENADDRESS: 0.0.0.0:7051
+      CORE_PEER_CHAINCODELISTENADDRESS: 0.0.0.0:7052
+      CORE_PEER_CHAINCODEADDRESS: peer0.org3.example.com:7052
+      CORE_PEER_LOCALMSPID: Org3MSP
+      CORE_PEER_MSPCONFIGPATH: /etc/hyperledger/fabric/msp
+      CORE_PEER_TLS_CERT_FILE: /etc/hyperledger/fabric/tls/server.crt
+      CORE_PEER_TLS_KEY_FILE: /etc/hyperledger/fabric/tls/server.key
+      CORE_PEER_TLS_ROOTCERT_FILE: /etc/hyperledger/fabric/tls/ca.crt
+      CORE_CHAINCODE_MODE: net
+      CORE_VM_ENDPOINT: unix:///var/run/docker.sock
+      CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE: fabric
+      CORE_CHAINCODE_STARTUPTIMEOUT: 300s
+      CORE_LEDGER_STATE_STATEDATABASE: CouchDB
+      CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS: couchdb0.org3.example.com:5984
+      CORE_LEDGER_STATE_COUCHDBCONFIG_USERNAME: admin
+      CORE_LEDGER_STATE_COUCHDBCONFIG_PASSWORD: adminpw
+    ports:
+    - 11051:7051
+    volumes:
+    - ../binaries/config/core.yaml:/etc/hyperledger/peercfg/core.yaml
+    - ../organizations/peerOrganizations/org3.example.com/msp:/etc/hyperledger/fabric/msp
+    - ../organizations/peerOrganizations/org3.example.com/peers/peer0.org3.example.com/tls:/etc/hyperledger/fabric/tls
+    - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+    - couchdb0.org3.example.com
+    networks:
+    - fabric
+  peer0.org4.example.com:
+    container_name: peer0.org4.example.com
+    image: hyperledger/fabric-peer:2.5
+    environment:
+      FABRIC_LOGGING_SPEC: INFO
+      FABRIC_CFG_PATH: /etc/hyperledger/peercfg
+      CORE_PEER_TLS_ENABLED: 'true'
+      CORE_PEER_ADDRESS: peer0.org4.example.com:7051
+      CORE_PEER_GOSSIP_EXTERNALENDPOINT: peer0.org4.example.com:7051
+      CORE_PEER_GOSSIP_BOOTSTRAP: peer0.org4.example.com:7051
+      CORE_PEER_LISTENADDRESS: 0.0.0.0:7051
+      CORE_PEER_CHAINCODELISTENADDRESS: 0.0.0.0:7052
+      CORE_PEER_CHAINCODEADDRESS: peer0.org4.example.com:7052
+      CORE_PEER_LOCALMSPID: Org4MSP
+      CORE_PEER_MSPCONFIGPATH: /etc/hyperledger/fabric/msp
+      CORE_PEER_TLS_CERT_FILE: /etc/hyperledger/fabric/tls/server.crt
+      CORE_PEER_TLS_KEY_FILE: /etc/hyperledger/fabric/tls/server.key
+      CORE_PEER_TLS_ROOTCERT_FILE: /etc/hyperledger/fabric/tls/ca.crt
+      CORE_CHAINCODE_MODE: net
+      CORE_VM_ENDPOINT: unix:///var/run/docker.sock
+      CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE: fabric
+      CORE_CHAINCODE_STARTUPTIMEOUT: 300s
+      CORE_LEDGER_STATE_STATEDATABASE: CouchDB
+      CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS: couchdb0.org4.example.com:5984
+      CORE_LEDGER_STATE_COUCHDBCONFIG_USERNAME: admin
+      CORE_LEDGER_STATE_COUCHDBCONFIG_PASSWORD: adminpw
+    ports:
+    - 13051:7051
+    volumes:
+    - ../binaries/config/core.yaml:/etc/hyperledger/peercfg/core.yaml
+    - ../organizations/peerOrganizations/org4.example.com/msp:/etc/hyperledger/fabric/msp
+    - ../organizations/peerOrganizations/org4.example.com/peers/peer0.org4.example.com/tls:/etc/hyperledger/fabric/tls
+    - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+    - couchdb0.org4.example.com
+    networks:
+    - fabric
+  peer0.org5.example.com:
+    container_name: peer0.org5.example.com
+    image: hyperledger/fabric-peer:2.5
+    environment:
+      FABRIC_LOGGING_SPEC: INFO
+      FABRIC_CFG_PATH: /etc/hyperledger/peercfg
+      CORE_PEER_TLS_ENABLED: 'true'
+      CORE_PEER_ADDRESS: peer0.org5.example.com:7051
+      CORE_PEER_GOSSIP_EXTERNALENDPOINT: peer0.org5.example.com:7051
+      CORE_PEER_GOSSIP_BOOTSTRAP: peer0.org5.example.com:7051
+      CORE_PEER_LISTENADDRESS: 0.0.0.0:7051
+      CORE_PEER_CHAINCODELISTENADDRESS: 0.0.0.0:7052
+      CORE_PEER_CHAINCODEADDRESS: peer0.org5.example.com:7052
+      CORE_PEER_LOCALMSPID: Org5MSP
+      CORE_PEER_MSPCONFIGPATH: /etc/hyperledger/fabric/msp
+      CORE_PEER_TLS_CERT_FILE: /etc/hyperledger/fabric/tls/server.crt
+      CORE_PEER_TLS_KEY_FILE: /etc/hyperledger/fabric/tls/server.key
+      CORE_PEER_TLS_ROOTCERT_FILE: /etc/hyperledger/fabric/tls/ca.crt
+      CORE_CHAINCODE_MODE: net
+      CORE_VM_ENDPOINT: unix:///var/run/docker.sock
+      CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE: fabric
+      CORE_CHAINCODE_STARTUPTIMEOUT: 300s
+      CORE_LEDGER_STATE_STATEDATABASE: CouchDB
+      CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS: couchdb0.org5.example.com:5984
+      CORE_LEDGER_STATE_COUCHDBCONFIG_USERNAME: admin
+      CORE_LEDGER_STATE_COUCHDBCONFIG_PASSWORD: adminpw
+    ports:
+    - 15051:7051
+    volumes:
+    - ../binaries/config/core.yaml:/etc/hyperledger/peercfg/core.yaml
+    - ../organizations/peerOrganizations/org5.example.com/msp:/etc/hyperledger/fabric/msp
+    - ../organizations/peerOrganizations/org5.example.com/peers/peer0.org5.example.com/tls:/etc/hyperledger/fabric/tls
+    - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+    - couchdb0.org5.example.com
+    networks:
+    - fabric
+  peer0.org6.example.com:
+    container_name: peer0.org6.example.com
+    image: hyperledger/fabric-peer:2.5
+    environment:
+      FABRIC_LOGGING_SPEC: INFO
+      FABRIC_CFG_PATH: /etc/hyperledger/peercfg
+      CORE_PEER_TLS_ENABLED: 'true'
+      CORE_PEER_ADDRESS: peer0.org6.example.com:7051
+      CORE_PEER_GOSSIP_EXTERNALENDPOINT: peer0.org6.example.com:7051
+      CORE_PEER_GOSSIP_BOOTSTRAP: peer0.org6.example.com:7051
+      CORE_PEER_LISTENADDRESS: 0.0.0.0:7051
+      CORE_PEER_CHAINCODELISTENADDRESS: 0.0.0.0:7052
+      CORE_PEER_CHAINCODEADDRESS: peer0.org6.example.com:7052
+      CORE_PEER_LOCALMSPID: Org6MSP
+      CORE_PEER_MSPCONFIGPATH: /etc/hyperledger/fabric/msp
+      CORE_PEER_TLS_CERT_FILE: /etc/hyperledger/fabric/tls/server.crt
+      CORE_PEER_TLS_KEY_FILE: /etc/hyperledger/fabric/tls/server.key
+      CORE_PEER_TLS_ROOTCERT_FILE: /etc/hyperledger/fabric/tls/ca.crt
+      CORE_CHAINCODE_MODE: net
+      CORE_VM_ENDPOINT: unix:///var/run/docker.sock
+      CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE: fabric
+      CORE_CHAINCODE_STARTUPTIMEOUT: 300s
+      CORE_LEDGER_STATE_STATEDATABASE: CouchDB
+      CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS: couchdb0.org6.example.com:5984
+      CORE_LEDGER_STATE_COUCHDBCONFIG_USERNAME: admin
+      CORE_LEDGER_STATE_COUCHDBCONFIG_PASSWORD: adminpw
+    ports:
+    - 17051:7051
+    volumes:
+    - ../binaries/config/core.yaml:/etc/hyperledger/peercfg/core.yaml
+    - ../organizations/peerOrganizations/org6.example.com/msp:/etc/hyperledger/fabric/msp
+    - ../organizations/peerOrganizations/org6.example.com/peers/peer0.org6.example.com/tls:/etc/hyperledger/fabric/tls
+    - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+    - couchdb0.org6.example.com
+    networks:
+    - fabric
+  peer0.org7.example.com:
+    container_name: peer0.org7.example.com
+    image: hyperledger/fabric-peer:2.5
+    environment:
+      FABRIC_LOGGING_SPEC: INFO
+      FABRIC_CFG_PATH: /etc/hyperledger/peercfg
+      CORE_PEER_TLS_ENABLED: 'true'
+      CORE_PEER_ADDRESS: peer0.org7.example.com:7051
+      CORE_PEER_GOSSIP_EXTERNALENDPOINT: peer0.org7.example.com:7051
+      CORE_PEER_GOSSIP_BOOTSTRAP: peer0.org7.example.com:7051
+      CORE_PEER_LISTENADDRESS: 0.0.0.0:7051
+      CORE_PEER_CHAINCODELISTENADDRESS: 0.0.0.0:7052
+      CORE_PEER_CHAINCODEADDRESS: peer0.org7.example.com:7052
+      CORE_PEER_LOCALMSPID: Org7MSP
+      CORE_PEER_MSPCONFIGPATH: /etc/hyperledger/fabric/msp
+      CORE_PEER_TLS_CERT_FILE: /etc/hyperledger/fabric/tls/server.crt
+      CORE_PEER_TLS_KEY_FILE: /etc/hyperledger/fabric/tls/server.key
+      CORE_PEER_TLS_ROOTCERT_FILE: /etc/hyperledger/fabric/tls/ca.crt
+      CORE_CHAINCODE_MODE: net
+      CORE_VM_ENDPOINT: unix:///var/run/docker.sock
+      CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE: fabric
+      CORE_CHAINCODE_STARTUPTIMEOUT: 300s
+      CORE_LEDGER_STATE_STATEDATABASE: CouchDB
+      CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS: couchdb0.org7.example.com:5984
+      CORE_LEDGER_STATE_COUCHDBCONFIG_USERNAME: admin
+      CORE_LEDGER_STATE_COUCHDBCONFIG_PASSWORD: adminpw
+    ports:
+    - 19051:7051
+    volumes:
+    - ../binaries/config/core.yaml:/etc/hyperledger/peercfg/core.yaml
+    - ../organizations/peerOrganizations/org7.example.com/msp:/etc/hyperledger/fabric/msp
+    - ../organizations/peerOrganizations/org7.example.com/peers/peer0.org7.example.com/tls:/etc/hyperledger/fabric/tls
+    - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+    - couchdb0.org7.example.com
+    networks:
+    - fabric
+  peer0.org8.example.com:
+    container_name: peer0.org8.example.com
+    image: hyperledger/fabric-peer:2.5
+    environment:
+      FABRIC_LOGGING_SPEC: INFO
+      FABRIC_CFG_PATH: /etc/hyperledger/peercfg
+      CORE_PEER_TLS_ENABLED: 'true'
+      CORE_PEER_ADDRESS: peer0.org8.example.com:7051
+      CORE_PEER_GOSSIP_EXTERNALENDPOINT: peer0.org8.example.com:7051
+      CORE_PEER_GOSSIP_BOOTSTRAP: peer0.org8.example.com:7051
+      CORE_PEER_LISTENADDRESS: 0.0.0.0:7051
+      CORE_PEER_CHAINCODELISTENADDRESS: 0.0.0.0:7052
+      CORE_PEER_CHAINCODEADDRESS: peer0.org8.example.com:7052
+      CORE_PEER_LOCALMSPID: Org8MSP
+      CORE_PEER_MSPCONFIGPATH: /etc/hyperledger/fabric/msp
+      CORE_PEER_TLS_CERT_FILE: /etc/hyperledger/fabric/tls/server.crt
+      CORE_PEER_TLS_KEY_FILE: /etc/hyperledger/fabric/tls/server.key
+      CORE_PEER_TLS_ROOTCERT_FILE: /etc/hyperledger/fabric/tls/ca.crt
+      CORE_CHAINCODE_MODE: net
+      CORE_VM_ENDPOINT: unix:///var/run/docker.sock
+      CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE: fabric
+      CORE_CHAINCODE_STARTUPTIMEOUT: 300s
+      CORE_LEDGER_STATE_STATEDATABASE: CouchDB
+      CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS: couchdb0.org8.example.com:5984
+      CORE_LEDGER_STATE_COUCHDBCONFIG_USERNAME: admin
+      CORE_LEDGER_STATE_COUCHDBCONFIG_PASSWORD: adminpw
+    ports:
+    - 21051:7051
+    volumes:
+    - ../binaries/config/core.yaml:/etc/hyperledger/peercfg/core.yaml
+    - ../organizations/peerOrganizations/org8.example.com/msp:/etc/hyperledger/fabric/msp
+    - ../organizations/peerOrganizations/org8.example.com/peers/peer0.org8.example.com/tls:/etc/hyperledger/fabric/tls
+    - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+    - couchdb0.org8.example.com
+    networks:
+    - fabric
+  peer0.org9.example.com:
+    container_name: peer0.org9.example.com
+    image: hyperledger/fabric-peer:2.5
+    environment:
+      FABRIC_LOGGING_SPEC: INFO
+      FABRIC_CFG_PATH: /etc/hyperledger/peercfg
+      CORE_PEER_TLS_ENABLED: 'true'
+      CORE_PEER_ADDRESS: peer0.org9.example.com:7051
+      CORE_PEER_GOSSIP_EXTERNALENDPOINT: peer0.org9.example.com:7051
+      CORE_PEER_GOSSIP_BOOTSTRAP: peer0.org9.example.com:7051
+      CORE_PEER_LISTENADDRESS: 0.0.0.0:7051
+      CORE_PEER_CHAINCODELISTENADDRESS: 0.0.0.0:7052
+      CORE_PEER_CHAINCODEADDRESS: peer0.org9.example.com:7052
+      CORE_PEER_LOCALMSPID: Org9MSP
+      CORE_PEER_MSPCONFIGPATH: /etc/hyperledger/fabric/msp
+      CORE_PEER_TLS_CERT_FILE: /etc/hyperledger/fabric/tls/server.crt
+      CORE_PEER_TLS_KEY_FILE: /etc/hyperledger/fabric/tls/server.key
+      CORE_PEER_TLS_ROOTCERT_FILE: /etc/hyperledger/fabric/tls/ca.crt
+      CORE_CHAINCODE_MODE: net
+      CORE_VM_ENDPOINT: unix:///var/run/docker.sock
+      CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE: fabric
+      CORE_CHAINCODE_STARTUPTIMEOUT: 300s
+      CORE_LEDGER_STATE_STATEDATABASE: CouchDB
+      CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS: couchdb0.org9.example.com:5984
+      CORE_LEDGER_STATE_COUCHDBCONFIG_USERNAME: admin
+      CORE_LEDGER_STATE_COUCHDBCONFIG_PASSWORD: adminpw
+    ports:
+    - 23051:7051
+    volumes:
+    - ../binaries/config/core.yaml:/etc/hyperledger/peercfg/core.yaml
+    - ../organizations/peerOrganizations/org9.example.com/msp:/etc/hyperledger/fabric/msp
+    - ../organizations/peerOrganizations/org9.example.com/peers/peer0.org9.example.com/tls:/etc/hyperledger/fabric/tls
+    - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+    - couchdb0.org9.example.com
+    networks:
+    - fabric
+  peer0.org10.example.com:
+    container_name: peer0.org10.example.com
+    image: hyperledger/fabric-peer:2.5
+    environment:
+      FABRIC_LOGGING_SPEC: INFO
+      FABRIC_CFG_PATH: /etc/hyperledger/peercfg
+      CORE_PEER_TLS_ENABLED: 'true'
+      CORE_PEER_ADDRESS: peer0.org10.example.com:7051
+      CORE_PEER_GOSSIP_EXTERNALENDPOINT: peer0.org10.example.com:7051
+      CORE_PEER_GOSSIP_BOOTSTRAP: peer0.org10.example.com:7051
+      CORE_PEER_LISTENADDRESS: 0.0.0.0:7051
+      CORE_PEER_CHAINCODELISTENADDRESS: 0.0.0.0:7052
+      CORE_PEER_CHAINCODEADDRESS: peer0.org10.example.com:7052
+      CORE_PEER_LOCALMSPID: Org10MSP
+      CORE_PEER_MSPCONFIGPATH: /etc/hyperledger/fabric/msp
+      CORE_PEER_TLS_CERT_FILE: /etc/hyperledger/fabric/tls/server.crt
+      CORE_PEER_TLS_KEY_FILE: /etc/hyperledger/fabric/tls/server.key
+      CORE_PEER_TLS_ROOTCERT_FILE: /etc/hyperledger/fabric/tls/ca.crt
+      CORE_CHAINCODE_MODE: net
+      CORE_VM_ENDPOINT: unix:///var/run/docker.sock
+      CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE: fabric
+      CORE_CHAINCODE_STARTUPTIMEOUT: 300s
+      CORE_LEDGER_STATE_STATEDATABASE: CouchDB
+      CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS: couchdb0.org10.example.com:5984
+      CORE_LEDGER_STATE_COUCHDBCONFIG_USERNAME: admin
+      CORE_LEDGER_STATE_COUCHDBCONFIG_PASSWORD: adminpw
+    ports:
+    - 25051:7051
+    volumes:
+    - ../binaries/config/core.yaml:/etc/hyperledger/peercfg/core.yaml
+    - ../organizations/peerOrganizations/org10.example.com/msp:/etc/hyperledger/fabric/msp
+    - ../organizations/peerOrganizations/org10.example.com/peers/peer0.org10.example.com/tls:/etc/hyperledger/fabric/tls
+    - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+    - couchdb0.org10.example.com
+    networks:
+    - fabric
+  peer0.org11.example.com:
+    container_name: peer0.org11.example.com
+    image: hyperledger/fabric-peer:2.5
+    environment:
+      FABRIC_LOGGING_SPEC: INFO
+      FABRIC_CFG_PATH: /etc/hyperledger/peercfg
+      CORE_PEER_TLS_ENABLED: 'true'
+      CORE_PEER_ADDRESS: peer0.org11.example.com:7051
+      CORE_PEER_GOSSIP_EXTERNALENDPOINT: peer0.org11.example.com:7051
+      CORE_PEER_GOSSIP_BOOTSTRAP: peer0.org11.example.com:7051
+      CORE_PEER_LISTENADDRESS: 0.0.0.0:7051
+      CORE_PEER_CHAINCODELISTENADDRESS: 0.0.0.0:7052
+      CORE_PEER_CHAINCODEADDRESS: peer0.org11.example.com:7052
+      CORE_PEER_LOCALMSPID: Org11MSP
+      CORE_PEER_MSPCONFIGPATH: /etc/hyperledger/fabric/msp
+      CORE_PEER_TLS_CERT_FILE: /etc/hyperledger/fabric/tls/server.crt
+      CORE_PEER_TLS_KEY_FILE: /etc/hyperledger/fabric/tls/server.key
+      CORE_PEER_TLS_ROOTCERT_FILE: /etc/hyperledger/fabric/tls/ca.crt
+      CORE_CHAINCODE_MODE: net
+      CORE_VM_ENDPOINT: unix:///var/run/docker.sock
+      CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE: fabric
+      CORE_CHAINCODE_STARTUPTIMEOUT: 300s
+      CORE_LEDGER_STATE_STATEDATABASE: CouchDB
+      CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS: couchdb0.org11.example.com:5984
+      CORE_LEDGER_STATE_COUCHDBCONFIG_USERNAME: admin
+      CORE_LEDGER_STATE_COUCHDBCONFIG_PASSWORD: adminpw
+    ports:
+    - 27051:7051
+    volumes:
+    - ../binaries/config/core.yaml:/etc/hyperledger/peercfg/core.yaml
+    - ../organizations/peerOrganizations/org11.example.com/msp:/etc/hyperledger/fabric/msp
+    - ../organizations/peerOrganizations/org11.example.com/peers/peer0.org11.example.com/tls:/etc/hyperledger/fabric/tls
+    - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+    - couchdb0.org11.example.com
+    networks:
+    - fabric
+  peer0.org12.example.com:
+    container_name: peer0.org12.example.com
+    image: hyperledger/fabric-peer:2.5
+    environment:
+      FABRIC_LOGGING_SPEC: INFO
+      FABRIC_CFG_PATH: /etc/hyperledger/peercfg
+      CORE_PEER_TLS_ENABLED: 'true'
+      CORE_PEER_ADDRESS: peer0.org12.example.com:7051
+      CORE_PEER_GOSSIP_EXTERNALENDPOINT: peer0.org12.example.com:7051
+      CORE_PEER_GOSSIP_BOOTSTRAP: peer0.org12.example.com:7051
+      CORE_PEER_LISTENADDRESS: 0.0.0.0:7051
+      CORE_PEER_CHAINCODELISTENADDRESS: 0.0.0.0:7052
+      CORE_PEER_CHAINCODEADDRESS: peer0.org12.example.com:7052
+      CORE_PEER_LOCALMSPID: Org12MSP
+      CORE_PEER_MSPCONFIGPATH: /etc/hyperledger/fabric/msp
+      CORE_PEER_TLS_CERT_FILE: /etc/hyperledger/fabric/tls/server.crt
+      CORE_PEER_TLS_KEY_FILE: /etc/hyperledger/fabric/tls/server.key
+      CORE_PEER_TLS_ROOTCERT_FILE: /etc/hyperledger/fabric/tls/ca.crt
+      CORE_CHAINCODE_MODE: net
+      CORE_VM_ENDPOINT: unix:///var/run/docker.sock
+      CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE: fabric
+      CORE_CHAINCODE_STARTUPTIMEOUT: 300s
+      CORE_LEDGER_STATE_STATEDATABASE: CouchDB
+      CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS: couchdb0.org12.example.com:5984
+      CORE_LEDGER_STATE_COUCHDBCONFIG_USERNAME: admin
+      CORE_LEDGER_STATE_COUCHDBCONFIG_PASSWORD: adminpw
+    ports:
+    - 29051:7051
+    volumes:
+    - ../binaries/config/core.yaml:/etc/hyperledger/peercfg/core.yaml
+    - ../organizations/peerOrganizations/org12.example.com/msp:/etc/hyperledger/fabric/msp
+    - ../organizations/peerOrganizations/org12.example.com/peers/peer0.org12.example.com/tls:/etc/hyperledger/fabric/tls
+    - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+    - couchdb0.org12.example.com
+    networks:
+    - fabric
+  peer0.org13.example.com:
+    container_name: peer0.org13.example.com
+    image: hyperledger/fabric-peer:2.5
+    environment:
+      FABRIC_LOGGING_SPEC: INFO
+      FABRIC_CFG_PATH: /etc/hyperledger/peercfg
+      CORE_PEER_TLS_ENABLED: 'true'
+      CORE_PEER_ADDRESS: peer0.org13.example.com:7051
+      CORE_PEER_GOSSIP_EXTERNALENDPOINT: peer0.org13.example.com:7051
+      CORE_PEER_GOSSIP_BOOTSTRAP: peer0.org13.example.com:7051
+      CORE_PEER_LISTENADDRESS: 0.0.0.0:7051
+      CORE_PEER_CHAINCODELISTENADDRESS: 0.0.0.0:7052
+      CORE_PEER_CHAINCODEADDRESS: peer0.org13.example.com:7052
+      CORE_PEER_LOCALMSPID: Org13MSP
+      CORE_PEER_MSPCONFIGPATH: /etc/hyperledger/fabric/msp
+      CORE_PEER_TLS_CERT_FILE: /etc/hyperledger/fabric/tls/server.crt
+      CORE_PEER_TLS_KEY_FILE: /etc/hyperledger/fabric/tls/server.key
+      CORE_PEER_TLS_ROOTCERT_FILE: /etc/hyperledger/fabric/tls/ca.crt
+      CORE_CHAINCODE_MODE: net
+      CORE_VM_ENDPOINT: unix:///var/run/docker.sock
+      CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE: fabric
+      CORE_CHAINCODE_STARTUPTIMEOUT: 300s
+      CORE_LEDGER_STATE_STATEDATABASE: CouchDB
+      CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS: couchdb0.org13.example.com:5984
+      CORE_LEDGER_STATE_COUCHDBCONFIG_USERNAME: admin
+      CORE_LEDGER_STATE_COUCHDBCONFIG_PASSWORD: adminpw
+    ports:
+    - 31051:7051
+    volumes:
+    - ../binaries/config/core.yaml:/etc/hyperledger/peercfg/core.yaml
+    - ../organizations/peerOrganizations/org13.example.com/msp:/etc/hyperledger/fabric/msp
+    - ../organizations/peerOrganizations/org13.example.com/peers/peer0.org13.example.com/tls:/etc/hyperledger/fabric/tls
+    - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+    - couchdb0.org13.example.com
+    networks:
+    - fabric
+  peer0.org14.example.com:
+    container_name: peer0.org14.example.com
+    image: hyperledger/fabric-peer:2.5
+    environment:
+      FABRIC_LOGGING_SPEC: INFO
+      FABRIC_CFG_PATH: /etc/hyperledger/peercfg
+      CORE_PEER_TLS_ENABLED: 'true'
+      CORE_PEER_ADDRESS: peer0.org14.example.com:7051
+      CORE_PEER_GOSSIP_EXTERNALENDPOINT: peer0.org14.example.com:7051
+      CORE_PEER_GOSSIP_BOOTSTRAP: peer0.org14.example.com:7051
+      CORE_PEER_LISTENADDRESS: 0.0.0.0:7051
+      CORE_PEER_CHAINCODELISTENADDRESS: 0.0.0.0:7052
+      CORE_PEER_CHAINCODEADDRESS: peer0.org14.example.com:7052
+      CORE_PEER_LOCALMSPID: Org14MSP
+      CORE_PEER_MSPCONFIGPATH: /etc/hyperledger/fabric/msp
+      CORE_PEER_TLS_CERT_FILE: /etc/hyperledger/fabric/tls/server.crt
+      CORE_PEER_TLS_KEY_FILE: /etc/hyperledger/fabric/tls/server.key
+      CORE_PEER_TLS_ROOTCERT_FILE: /etc/hyperledger/fabric/tls/ca.crt
+      CORE_CHAINCODE_MODE: net
+      CORE_VM_ENDPOINT: unix:///var/run/docker.sock
+      CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE: fabric
+      CORE_CHAINCODE_STARTUPTIMEOUT: 300s
+      CORE_LEDGER_STATE_STATEDATABASE: CouchDB
+      CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS: couchdb0.org14.example.com:5984
+      CORE_LEDGER_STATE_COUCHDBCONFIG_USERNAME: admin
+      CORE_LEDGER_STATE_COUCHDBCONFIG_PASSWORD: adminpw
+    ports:
+    - 33051:7051
+    volumes:
+    - ../binaries/config/core.yaml:/etc/hyperledger/peercfg/core.yaml
+    - ../organizations/peerOrganizations/org14.example.com/msp:/etc/hyperledger/fabric/msp
+    - ../organizations/peerOrganizations/org14.example.com/peers/peer0.org14.example.com/tls:/etc/hyperledger/fabric/tls
+    - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+    - couchdb0.org14.example.com
+    networks:
+    - fabric
+  peer0.org15.example.com:
+    container_name: peer0.org15.example.com
+    image: hyperledger/fabric-peer:2.5
+    environment:
+      FABRIC_LOGGING_SPEC: INFO
+      FABRIC_CFG_PATH: /etc/hyperledger/peercfg
+      CORE_PEER_TLS_ENABLED: 'true'
+      CORE_PEER_ADDRESS: peer0.org15.example.com:7051
+      CORE_PEER_GOSSIP_EXTERNALENDPOINT: peer0.org15.example.com:7051
+      CORE_PEER_GOSSIP_BOOTSTRAP: peer0.org15.example.com:7051
+      CORE_PEER_LISTENADDRESS: 0.0.0.0:7051
+      CORE_PEER_CHAINCODELISTENADDRESS: 0.0.0.0:7052
+      CORE_PEER_CHAINCODEADDRESS: peer0.org15.example.com:7052
+      CORE_PEER_LOCALMSPID: Org15MSP
+      CORE_PEER_MSPCONFIGPATH: /etc/hyperledger/fabric/msp
+      CORE_PEER_TLS_CERT_FILE: /etc/hyperledger/fabric/tls/server.crt
+      CORE_PEER_TLS_KEY_FILE: /etc/hyperledger/fabric/tls/server.key
+      CORE_PEER_TLS_ROOTCERT_FILE: /etc/hyperledger/fabric/tls/ca.crt
+      CORE_CHAINCODE_MODE: net
+      CORE_VM_ENDPOINT: unix:///var/run/docker.sock
+      CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE: fabric
+      CORE_CHAINCODE_STARTUPTIMEOUT: 300s
+      CORE_LEDGER_STATE_STATEDATABASE: CouchDB
+      CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS: couchdb0.org15.example.com:5984
+      CORE_LEDGER_STATE_COUCHDBCONFIG_USERNAME: admin
+      CORE_LEDGER_STATE_COUCHDBCONFIG_PASSWORD: adminpw
+    ports:
+    - 35051:7051
+    volumes:
+    - ../binaries/config/core.yaml:/etc/hyperledger/peercfg/core.yaml
+    - ../organizations/peerOrganizations/org15.example.com/msp:/etc/hyperledger/fabric/msp
+    - ../organizations/peerOrganizations/org15.example.com/peers/peer0.org15.example.com/tls:/etc/hyperledger/fabric/tls
+    - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+    - couchdb0.org15.example.com
+    networks:
+    - fabric
+  peer0.org16.example.com:
+    container_name: peer0.org16.example.com
+    image: hyperledger/fabric-peer:2.5
+    environment:
+      FABRIC_LOGGING_SPEC: INFO
+      FABRIC_CFG_PATH: /etc/hyperledger/peercfg
+      CORE_PEER_TLS_ENABLED: 'true'
+      CORE_PEER_ADDRESS: peer0.org16.example.com:7051
+      CORE_PEER_GOSSIP_EXTERNALENDPOINT: peer0.org16.example.com:7051
+      CORE_PEER_GOSSIP_BOOTSTRAP: peer0.org16.example.com:7051
+      CORE_PEER_LISTENADDRESS: 0.0.0.0:7051
+      CORE_PEER_CHAINCODELISTENADDRESS: 0.0.0.0:7052
+      CORE_PEER_CHAINCODEADDRESS: peer0.org16.example.com:7052
+      CORE_PEER_LOCALMSPID: Org16MSP
+      CORE_PEER_MSPCONFIGPATH: /etc/hyperledger/fabric/msp
+      CORE_PEER_TLS_CERT_FILE: /etc/hyperledger/fabric/tls/server.crt
+      CORE_PEER_TLS_KEY_FILE: /etc/hyperledger/fabric/tls/server.key
+      CORE_PEER_TLS_ROOTCERT_FILE: /etc/hyperledger/fabric/tls/ca.crt
+      CORE_CHAINCODE_MODE: net
+      CORE_VM_ENDPOINT: unix:///var/run/docker.sock
+      CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE: fabric
+      CORE_CHAINCODE_STARTUPTIMEOUT: 300s
+      CORE_LEDGER_STATE_STATEDATABASE: CouchDB
+      CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS: couchdb0.org16.example.com:5984
+      CORE_LEDGER_STATE_COUCHDBCONFIG_USERNAME: admin
+      CORE_LEDGER_STATE_COUCHDBCONFIG_PASSWORD: adminpw
+    ports:
+    - 37051:7051
+    volumes:
+    - ../binaries/config/core.yaml:/etc/hyperledger/peercfg/core.yaml
+    - ../organizations/peerOrganizations/org16.example.com/msp:/etc/hyperledger/fabric/msp
+    - ../organizations/peerOrganizations/org16.example.com/peers/peer0.org16.example.com/tls:/etc/hyperledger/fabric/tls
+    - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+    - couchdb0.org16.example.com
+    networks:
+    - fabric
+  peer0.org17.example.com:
+    container_name: peer0.org17.example.com
+    image: hyperledger/fabric-peer:2.5
+    environment:
+      FABRIC_LOGGING_SPEC: INFO
+      FABRIC_CFG_PATH: /etc/hyperledger/peercfg
+      CORE_PEER_TLS_ENABLED: 'true'
+      CORE_PEER_ADDRESS: peer0.org17.example.com:7051
+      CORE_PEER_GOSSIP_EXTERNALENDPOINT: peer0.org17.example.com:7051
+      CORE_PEER_GOSSIP_BOOTSTRAP: peer0.org17.example.com:7051
+      CORE_PEER_LISTENADDRESS: 0.0.0.0:7051
+      CORE_PEER_CHAINCODELISTENADDRESS: 0.0.0.0:7052
+      CORE_PEER_CHAINCODEADDRESS: peer0.org17.example.com:7052
+      CORE_PEER_LOCALMSPID: Org17MSP
+      CORE_PEER_MSPCONFIGPATH: /etc/hyperledger/fabric/msp
+      CORE_PEER_TLS_CERT_FILE: /etc/hyperledger/fabric/tls/server.crt
+      CORE_PEER_TLS_KEY_FILE: /etc/hyperledger/fabric/tls/server.key
+      CORE_PEER_TLS_ROOTCERT_FILE: /etc/hyperledger/fabric/tls/ca.crt
+      CORE_CHAINCODE_MODE: net
+      CORE_VM_ENDPOINT: unix:///var/run/docker.sock
+      CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE: fabric
+      CORE_CHAINCODE_STARTUPTIMEOUT: 300s
+      CORE_LEDGER_STATE_STATEDATABASE: CouchDB
+      CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS: couchdb0.org17.example.com:5984
+      CORE_LEDGER_STATE_COUCHDBCONFIG_USERNAME: admin
+      CORE_LEDGER_STATE_COUCHDBCONFIG_PASSWORD: adminpw
+    ports:
+    - 39051:7051
+    volumes:
+    - ../binaries/config/core.yaml:/etc/hyperledger/peercfg/core.yaml
+    - ../organizations/peerOrganizations/org17.example.com/msp:/etc/hyperledger/fabric/msp
+    - ../organizations/peerOrganizations/org17.example.com/peers/peer0.org17.example.com/tls:/etc/hyperledger/fabric/tls
+    - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+    - couchdb0.org17.example.com
+    networks:
+    - fabric
+  peer0.org18.example.com:
+    container_name: peer0.org18.example.com
+    image: hyperledger/fabric-peer:2.5
+    environment:
+      FABRIC_LOGGING_SPEC: INFO
+      FABRIC_CFG_PATH: /etc/hyperledger/peercfg
+      CORE_PEER_TLS_ENABLED: 'true'
+      CORE_PEER_ADDRESS: peer0.org18.example.com:7051
+      CORE_PEER_GOSSIP_EXTERNALENDPOINT: peer0.org18.example.com:7051
+      CORE_PEER_GOSSIP_BOOTSTRAP: peer0.org18.example.com:7051
+      CORE_PEER_LISTENADDRESS: 0.0.0.0:7051
+      CORE_PEER_CHAINCODELISTENADDRESS: 0.0.0.0:7052
+      CORE_PEER_CHAINCODEADDRESS: peer0.org18.example.com:7052
+      CORE_PEER_LOCALMSPID: Org18MSP
+      CORE_PEER_MSPCONFIGPATH: /etc/hyperledger/fabric/msp
+      CORE_PEER_TLS_CERT_FILE: /etc/hyperledger/fabric/tls/server.crt
+      CORE_PEER_TLS_KEY_FILE: /etc/hyperledger/fabric/tls/server.key
+      CORE_PEER_TLS_ROOTCERT_FILE: /etc/hyperledger/fabric/tls/ca.crt
+      CORE_CHAINCODE_MODE: net
+      CORE_VM_ENDPOINT: unix:///var/run/docker.sock
+      CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE: fabric
+      CORE_CHAINCODE_STARTUPTIMEOUT: 300s
+      CORE_LEDGER_STATE_STATEDATABASE: CouchDB
+      CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS: couchdb0.org18.example.com:5984
+      CORE_LEDGER_STATE_COUCHDBCONFIG_USERNAME: admin
+      CORE_LEDGER_STATE_COUCHDBCONFIG_PASSWORD: adminpw
+    ports:
+    - 41051:7051
+    volumes:
+    - ../binaries/config/core.yaml:/etc/hyperledger/peercfg/core.yaml
+    - ../organizations/peerOrganizations/org18.example.com/msp:/etc/hyperledger/fabric/msp
+    - ../organizations/peerOrganizations/org18.example.com/peers/peer0.org18.example.com/tls:/etc/hyperledger/fabric/tls
+    - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+    - couchdb0.org18.example.com
+    networks:
+    - fabric
+  peer0.org19.example.com:
+    container_name: peer0.org19.example.com
+    image: hyperledger/fabric-peer:2.5
+    environment:
+      FABRIC_LOGGING_SPEC: INFO
+      FABRIC_CFG_PATH: /etc/hyperledger/peercfg
+      CORE_PEER_TLS_ENABLED: 'true'
+      CORE_PEER_ADDRESS: peer0.org19.example.com:7051
+      CORE_PEER_GOSSIP_EXTERNALENDPOINT: peer0.org19.example.com:7051
+      CORE_PEER_GOSSIP_BOOTSTRAP: peer0.org19.example.com:7051
+      CORE_PEER_LISTENADDRESS: 0.0.0.0:7051
+      CORE_PEER_CHAINCODELISTENADDRESS: 0.0.0.0:7052
+      CORE_PEER_CHAINCODEADDRESS: peer0.org19.example.com:7052
+      CORE_PEER_LOCALMSPID: Org19MSP
+      CORE_PEER_MSPCONFIGPATH: /etc/hyperledger/fabric/msp
+      CORE_PEER_TLS_CERT_FILE: /etc/hyperledger/fabric/tls/server.crt
+      CORE_PEER_TLS_KEY_FILE: /etc/hyperledger/fabric/tls/server.key
+      CORE_PEER_TLS_ROOTCERT_FILE: /etc/hyperledger/fabric/tls/ca.crt
+      CORE_CHAINCODE_MODE: net
+      CORE_VM_ENDPOINT: unix:///var/run/docker.sock
+      CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE: fabric
+      CORE_CHAINCODE_STARTUPTIMEOUT: 300s
+      CORE_LEDGER_STATE_STATEDATABASE: CouchDB
+      CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS: couchdb0.org19.example.com:5984
+      CORE_LEDGER_STATE_COUCHDBCONFIG_USERNAME: admin
+      CORE_LEDGER_STATE_COUCHDBCONFIG_PASSWORD: adminpw
+    ports:
+    - 43051:7051
+    volumes:
+    - ../binaries/config/core.yaml:/etc/hyperledger/peercfg/core.yaml
+    - ../organizations/peerOrganizations/org19.example.com/msp:/etc/hyperledger/fabric/msp
+    - ../organizations/peerOrganizations/org19.example.com/peers/peer0.org19.example.com/tls:/etc/hyperledger/fabric/tls
+    - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+    - couchdb0.org19.example.com
+    networks:
+    - fabric
+  peer0.org20.example.com:
+    container_name: peer0.org20.example.com
+    image: hyperledger/fabric-peer:2.5
+    environment:
+      FABRIC_LOGGING_SPEC: INFO
+      FABRIC_CFG_PATH: /etc/hyperledger/peercfg
+      CORE_PEER_TLS_ENABLED: 'true'
+      CORE_PEER_ADDRESS: peer0.org20.example.com:7051
+      CORE_PEER_GOSSIP_EXTERNALENDPOINT: peer0.org20.example.com:7051
+      CORE_PEER_GOSSIP_BOOTSTRAP: peer0.org20.example.com:7051
+      CORE_PEER_LISTENADDRESS: 0.0.0.0:7051
+      CORE_PEER_CHAINCODELISTENADDRESS: 0.0.0.0:7052
+      CORE_PEER_CHAINCODEADDRESS: peer0.org20.example.com:7052
+      CORE_PEER_LOCALMSPID: Org20MSP
+      CORE_PEER_MSPCONFIGPATH: /etc/hyperledger/fabric/msp
+      CORE_PEER_TLS_CERT_FILE: /etc/hyperledger/fabric/tls/server.crt
+      CORE_PEER_TLS_KEY_FILE: /etc/hyperledger/fabric/tls/server.key
+      CORE_PEER_TLS_ROOTCERT_FILE: /etc/hyperledger/fabric/tls/ca.crt
+      CORE_CHAINCODE_MODE: net
+      CORE_VM_ENDPOINT: unix:///var/run/docker.sock
+      CORE_VM_DOCKER_HOSTCONFIG_NETWORKMODE: fabric
+      CORE_CHAINCODE_STARTUPTIMEOUT: 300s
+      CORE_LEDGER_STATE_STATEDATABASE: CouchDB
+      CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS: couchdb0.org20.example.com:5984
+      CORE_LEDGER_STATE_COUCHDBCONFIG_USERNAME: admin
+      CORE_LEDGER_STATE_COUCHDBCONFIG_PASSWORD: adminpw
+    ports:
+    - 45051:7051
+    volumes:
+    - ../binaries/config/core.yaml:/etc/hyperledger/peercfg/core.yaml
+    - ../organizations/peerOrganizations/org20.example.com/msp:/etc/hyperledger/fabric/msp
+    - ../organizations/peerOrganizations/org20.example.com/peers/peer0.org20.example.com/tls:/etc/hyperledger/fabric/tls
+    - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+    - couchdb0.org20.example.com
+    networks:
+    - fabric

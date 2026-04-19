@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CP-ABE Control Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <div class="background-orb orb-a"></div>
+  <div class="background-orb orb-b"></div>
+  <div class="background-grid"></div>
+
+  <main class="page-shell">
+    <section class="hero-panel reveal">
+      <div class="hero-copy">
+        <p class="eyebrow">Blockchain-Assisted Searchable CP-ABE</p>
+        <h1>Operator console for registration, encryption, search, and decryption.</h1>
+        <p class="hero-text">
+          This frontend talks directly to the FastAPI backend. It covers health, setup,
+          user registration, policy encryption, trapdoor generation, chain-backed search,
+          partial decrypt, final decrypt, and ledger inspection.
+        </p>
+      </div>
+      <div class="hero-status">
+        <div class="status-chip"><span>Backend</span><strong id="health-indicator">Unknown</strong></div>
+        <div class="status-chip"><span>Setup</span><strong id="setup-indicator">Unchecked</strong></div>
+        <div class="status-chip"><span>JWT Subject</span><strong id="subject-indicator">No token</strong></div>
+      </div>
+    </section>
+
+    <section class="panel reveal">
+      <div class="section-heading">
+        <h2>Connection</h2>
+        <p>Configure backend base URL and bearer token.</p>
+      </div>
+      <div class="grid cols-2">
+        <label class="field"><span>Backend URL</span><input id="api-url" type="url" placeholder="http://localhost:8000"></label>
+        <label class="field"><span>Bearer Token</span><input id="bearer-token" type="password" placeholder="eyJ..."></label>
+      </div>
+      <div class="toolbar">
+        <button id="save-config" class="button primary" type="button">Save Config</button>
+        <button id="check-health" class="button ghost" type="button">Check Backend</button>
+        <button id="check-setup" class="button ghost" type="button">Check Setup</button>
+      </div>
+      <pre id="connection-output" class="output-box">// connection status</pre>
+    </section>
+
+    <section class="panel reveal">
+      <div class="section-heading">
+        <h2>User Registration</h2>
+        <p>Registers the current JWT subject and stores the returned secret key locally in the browser.</p>
+      </div>
+      <form id="register-form" class="stack-form">
+        <div class="grid cols-3">
+          <label class="field"><span>Email</span><input name="email" type="email" required></label>
+          <label class="field"><span>Organization</span><input name="organization" type="text" required></label>
+          <label class="field"><span>MSP ID</span><input name="msp_id" type="text" placeholder="Org2MSP"></label>
+        </div>
+        <label class="field"><span>Attributes</span><input name="attributes" type="text" placeholder="Doctor, HospitalA, Cardiology" required></label>
+        <label class="field"><span>Certificate PEM</span><textarea name="certificate" rows="6" required></textarea></label>
+        <label class="field"><span>Private Key PEM (optional)</span><textarea name="private_key_pem" rows="6"></textarea></label>
+        <div class="toolbar">
+          <button class="button primary" type="submit">Register User</button>
+          <button id="load-secret" class="button ghost" type="button">Load Saved Secret</button>
+        </div>
+      </form>
+      <pre id="register-output" class="output-box">// registration response</pre>
+    </section>
+
+    <section class="panel reveal">
+      <div class="section-heading">
+        <h2>Encrypt File</h2>
+        <p>Encrypts a file and optionally stores searchable keyword index entries.</p>
+      </div>
+      <form id="encrypt-form" class="stack-form">
+        <div class="grid cols-2">
+          <label class="field"><span>Access Policy</span><input name="access_policy" type="text" placeholder="(Doctor AND HospitalA) OR Admin" required></label>
+          <label class="field"><span>Keywords</span><input name="keywords" type="text" placeholder="cardiology, report, patient-17"></label>
+        </div>
+        <label class="field upload-field"><span>File</span><input name="file" type="file" required></label>
+        <div class="toolbar"><button class="button primary" type="submit">Encrypt and Store</button></div>
+      </form>
+      <pre id="encrypt-output" class="output-box">// encryption response</pre>
+    </section>
+
+    <section class="panel reveal">
+      <div class="section-heading">
+        <h2>Searchable Retrieval</h2>
+        <p>Generates a trapdoor from the saved secret key and submits it for on-chain search.</p>
+      </div>
+      <form id="search-form" class="stack-form">
+        <div class="grid cols-3">
+          <label class="field"><span>Keyword</span><input name="keyword" type="text" required></label>
+          <label class="field"><span>Nonce</span><input name="nonce" type="text"></label>
+          <label class="field"><span>Timestamp</span><input name="timestamp" type="text" placeholder="2026-04-17T12:00:00Z"></label>
+        </div>
+        <label class="field"><span>User Secret Key JSON</span><textarea id="secret-key-input" rows="8" required></textarea></label>
+        <div class="toolbar">
+          <button class="button primary" type="submit">Generate Trapdoor and Search</button>
+          <button id="generate-trapdoor-only" class="button ghost" type="button">Trapdoor Only</button>
+        </div>
+      </form>
+      <div class="grid cols-2">
+        <pre id="trapdoor-output" class="output-box">// trapdoor payload</pre>
+        <pre id="search-output" class="output-box">// search response</pre>
+      </div>
+    </section>
+
+    <section class="panel reveal">
+      <div class="section-heading">
+        <h2>Decryption</h2>
+        <p>Cloud-side partial decrypt first, then local final decrypt using the saved secret key.</p>
+      </div>
+      <div class="grid cols-2">
+        <form id="partial-decrypt-form" class="stack-form">
+          <label class="field"><span>File ID</span><input name="file_id" type="text" required></label>
+          <div class="toolbar"><button class="button primary" type="submit">Run Partial Decrypt</button></div>
+        </form>
+        <form id="final-decrypt-form" class="stack-form">
+          <label class="field"><span>File ID</span><input name="file_id" type="text" required></label>
+          <label class="field"><span>Partial Ciphertext JSON</span><textarea id="partial-ciphertext-input" rows="8" required></textarea></label>
+          <div class="toolbar">
+            <button class="button primary" type="submit">Finalize Decrypt</button>
+            <button id="download-plaintext" class="button ghost" type="button">Download Plaintext</button>
+          </div>
+        </form>
+      </div>
+      <div class="grid cols-2">
+        <pre id="partial-output" class="output-box">// partial decrypt response</pre>
+        <pre id="final-output" class="output-box">// final decrypt response</pre>
+      </div>
+    </section>
+
+    <section class="panel reveal">
+      <div class="section-heading">
+        <h2>Ledger Inspection</h2>
+        <p>Read user and file metadata and verify file integrity.</p>
+      </div>
+      <div class="grid cols-3">
+        <label class="field"><span>User ID</span><input id="inspect-user-id" type="text"></label>
+        <label class="field"><span>File ID</span><input id="inspect-file-id" type="text"></label>
+        <label class="field"><span>Expected File Hash</span><input id="inspect-file-hash" type="text"></label>
+      </div>
+      <div class="toolbar">
+        <button id="get-user-record" class="button ghost" type="button">Get User</button>
+        <button id="get-file-record" class="button ghost" type="button">Get File</button>
+        <button id="verify-file" class="button ghost" type="button">Verify Integrity</button>
+        <button id="get-stats" class="button primary" type="button">Get Stats</button>
+      </div>
+      <pre id="ledger-output" class="output-box">// ledger response</pre>
+    </section>
+
+    <section class="panel reveal">
+      <div class="section-heading">
+        <h2>Revocation</h2>
+        <p>Marks a user as revoked, increments their key version, and blocks new search/decrypt actions.</p>
+      </div>
+      <form id="revoke-form" class="stack-form">
+        <div class="grid cols-2">
+          <label class="field"><span>User ID</span><input name="user_id" type="text" required></label>
+          <label class="field"><span>Reason</span><input name="reason" type="text" placeholder="incident-response"></label>
+        </div>
+        <div class="toolbar"><button class="button primary" type="submit">Revoke User</button></div>
+      </form>
+      <pre id="revoke-output" class="output-box">// revocation response</pre>
+    </section>
+  </main>
+</body>
+</html>

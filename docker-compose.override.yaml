@@ -1,0 +1,73 @@
+version: '3.8'
+
+services:
+  # Frontend Web Server
+  frontend:
+    image: python:3.11-slim
+    container_name: cpabe-frontend
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+    ports:
+      - "3000:3000"
+    command: python -m http.server 3000
+    networks:
+      - cpabe-network
+    restart: unless-stopped
+
+  # Backend FastAPI Server
+  backend:
+    build:
+      context: .
+      dockerfile: backend.Dockerfile
+    container_name: cpabe-backend
+    working_dir: /app
+    volumes:
+      - ./backend:/app
+      - ./backend/data:/app/data
+      - ./backend/configs:/app/configs
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PYTHONPATH=/app
+    networks:
+      - cpabe-network
+    restart: unless-stopped
+    depends_on:
+      - mysql
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/docs')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: cpabe-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: cpabe_db
+      MYSQL_USER: cpabe_user
+      MYSQL_PASSWORD: cpabe_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - cpabe-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mysql_data:
+
+networks:
+  cpabe-network:
+    driver: bridge

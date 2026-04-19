@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Set JWT and Open App</title>
+    <style>
+      body{font-family:system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;margin:24px}
+      textarea{width:100%;height:6rem}
+      button{margin-top:8px;padding:8px 12px}
+    </style>
+  </head>
+  <body>
+    <h3>Set JWT for CP-ABE Frontend</h3>
+    <p>Paste a valid bearer token below and click <strong>Set & Open App</strong>.</p>
+    <textarea id="token" placeholder="Paste JWT here"></textarea>
+    <div>
+      <button id="set">Set & Open App</button>
+      <button id="demo">Use Demo Token</button>
+      <button id="clear">Clear token</button>
+    </div>
+    <script>
+      const tokenEl = document.getElementById('token');
+      function makeDemoToken(subject = 'demo-user') {
+        const header = btoa(JSON.stringify({ alg: 'none', typ: 'JWT' }));
+        const payload = btoa(JSON.stringify({ sub: subject, mode: 'demo' }));
+        return `${header}.${payload}.stub`;
+      }
+      document.getElementById('set').addEventListener('click', ()=>{
+        const t = tokenEl.value.trim();
+        if(!t){alert('Paste a token first');return}
+        // store under the app's expected keys
+        localStorage.setItem('cpabe.bearerToken', t);
+        localStorage.setItem('cpabe.token', t);
+        // open the main app
+        location.href = './index.html';
+      });
+      document.getElementById('demo').addEventListener('click', ()=>{
+        tokenEl.value = makeDemoToken();
+      });
+      document.getElementById('clear').addEventListener('click', ()=>{
+        localStorage.removeItem('cpabe.bearerToken');
+        localStorage.removeItem('cpabe.token');
+        alert('Token cleared from localStorage');
+      });
+      // prefill placeholder with last used token if present
+      tokenEl.value = localStorage.getItem('cpabe.bearerToken') || localStorage.getItem('cpabe.token') || '';
+    </script>
+  </body>
+</html>

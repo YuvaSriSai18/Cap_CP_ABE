@@ -1,0 +1,63 @@
+cd ~/Desktop/CP-ABE
+
+sudo rm -rf blockchain_network/organizations
+sudo rm -rf .fabric-ca-client
+sudo rm -rf logs/*
+sudo rm -rf blockchain_network/channel-artifacts
+sudo rm -rf blockchain_network/system-genesis-block
+
+
+docker ps -aq | xargs -r docker rm -f
+docker network prune -f
+
+cd fabric-scripts/core
+./start_ca.sh
+
+docker ps | grep ca
+
+ls ~/Desktop/CP-ABE/blockchain_network/organizations/fabric-ca
+
+cd ~/Desktop/CP-ABE
+./fabric-scripts/core/bootstrap.sh
+
+ls blockchain_network/organizations
+
+./fabric-scripts/core/generate_artifacts.sh
+
+ls blockchain_network/channel-artifacts
+
+./fabric-scripts/core/start_orderers.sh
+
+docker ps | grep orderer
+
+./fabric-scripts/core/start_peers.sh
+
+docker ps | grep peer
+
+./fabric-scripts/core/create_channel.sh
+
+ls blockchain_network/channel-artifacts
+
+./fabric-scripts/core/deploy_chaincode.sh
+
+------
+
+
+
+
+sudo rm -rf blockchain_network/organizations
+sudo rm -rf .fabric-ca-client
+sudo rm -rf logs/*
+
+docker ps -aq | xargs -r docker rm -f
+
+cd ~/Desktop/CP-ABE
+fabric-scripts/utils/clean_artifacts.sh
+fabric-scripts/core/clean.sh --force
+fabric-scripts/core/start_ca.sh
+fabric-scripts/core/bootstrap.sh
+fabric-scripts/core/generate_artifacts.sh
+fabric-scripts/core/start_orderers.sh
+fabric-scripts/core/start_peers.sh
+fabric-scripts/core/create_channel.sh
+fabric-scripts/core/deploy_chaincode.sh

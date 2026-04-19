@@ -1,0 +1,65 @@
+fabric-samples
+# Blockchain network artifacts and credentials
+blockchain_network/organizations/
+blockchain_network/channel-artifacts/
+blockchain_network/system-genesis-block/
+
+# Generated credentials and build artifacts
+*.sk
+*.block
+cpabe.tar.gz
+blockchain_network/binaries/bin/
+tools/downloads/
+tools/tmp/
+
+# Local editor and IDE state
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+ENV/
+pip-wheel-metadata/
+build/
+dist/
+site/
+*.egg-info/
+
+# Node / JavaScript
+node_modules/
+coverage/
+.nyc_output/
+*.js.map
+lcov.info
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Environment files and secrets
+**/.env
+**/.env.local
+**/.env.development
+**/.env.production
+
+# Runtime output and logs
+logs/
+runtime-logs/
+*.log
+*.tmp
+*.db
+*.sqlite*
+backend/data/ciphertexts/
+backend/data/keys/
+backend/data/objects/
+backend/data/partial_ciphertexts/
+backend/data/uploads/

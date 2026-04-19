@@ -1,0 +1,3 @@
+#!/bin/sh
+# Windows dev shim: execute command directly instead of elevating.
+exec "$@"

@@ -1,0 +1,823 @@
+#!/usr/bin/env bash
+
+################################################################################
+# HYPERLEDGER FABRIC IDENTITY BOOTSTRAP SCRIPT (HARDENED)
+# Purpose: Bootstrap all organizational identities with robust error handling
+# Supports: 20 organizations + orderer organization
+# Features: Full debug logging, retry logic, per-org validation
+################################################################################
+
+set -e
+set -o pipefail
+set -x
+
+# Ensure script runs with sudo privileges
+if [[ $EUID -ne 0 ]]; then
+  echo -e "\033[1;33m[WARN]\033[0m This script requires sudo privileges for Docker operations"
+  exec sudo "$0" "$@"
+fi
+
+# Global error handler - MUST come early
+trap 'echo "[ERROR] Script failed at line ${LINENO} with exit code ${?}"; exit 1' ERR
+
+# Color codes for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+CYAN='\033[0;36m'
+NC='\033[0m' # No Color
+
+# Logging functions
+log() {
+    echo -e "${BLUE}[INFO]${NC} $1"
+}
+
+success() {
+    echo -e "${GREEN}[SUCCESS]${NC} $1"
+}
+
+error() {
+    echo -e "${RED}[ERROR]${NC} $1"
+    exit 1
+}
+
+warn() {
+    echo -e "${YELLOW}[WARN]${NC} $1"
+}
+
+progress() {
+    echo -e "${CYAN}[PROGRESS]${NC} $1"
+}
+
+log "=========================================="
+log "BOOTSTRAP IDENTITIES - HARDENED VERSION"
+log "=========================================="
+log "Start time: $(date)"
+log ""
+
+################################################################################
+# RETRY FUNCTION - CRITICAL FOR FABRIC-CA-CLIENT
+################################################################################
+
+retry() {
+    local n=1
+    local max=15
+    local delay=4
+    
+    progress "Executing with retry logic (max attempts: $max)"
+    
+    while true; do
+        progress "  Attempt $n/$max: $@"
+        
+        if "$@"; then
+            success "  Command succeeded"
+            return 0
+        else
+            local exit_code=$?
+            if [[ $n -lt $max ]]; then
+                warn "  Attempt $n failed (code $exit_code). Retrying in ${delay}s..."
+                ((n++))
+                sleep $delay
+            else
+                error "  Command failed after $max attempts (code: $exit_code)"
+                return 1
+            fi
+        fi
+    done
+}
+
+################################################################################
+# SCRIPT INITIALIZATION
+################################################################################
+
+SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
+SCRIPT_DIR="$(dirname "$SCRIPT_PATH")"
+PROJECT_ROOT="$(readlink -f "$SCRIPT_DIR/../..")"
+
+log "Script configuration:"
+log "  Project Root: $PROJECT_ROOT"
+log "  Current Directory: $PWD"
+
+if [[ "$PWD" != "$PROJECT_ROOT" ]]; then
+  error "Run from project root: $PROJECT_ROOT. Example: ./fabric-scripts/core/bootstrap.sh"
+fi
+
+success "Running from correct project root"
+log ""
+
+################################################################################
+# SETUP LOGGING
+################################################################################
+
+# Create logs directory if it doesn't exist
+LOGS_DIR="$PROJECT_ROOT/logs"
+if [[ ! -d "$LOGS_DIR" ]]; then
+  mkdir -p "$LOGS_DIR" || {
+    echo "Failed to create logs directory: $LOGS_DIR"
+    exit 1
+  }
+fi
+
+# Generate log file with timestamp
+LOG_TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
+LOG_FILE="$LOGS_DIR/bootstrap_${LOG_TIMESTAMP}.log"
+
+# Initialize log file and redirect all output (stdout + stderr) to both console and file
+exec 1> >(tee -a "$LOG_FILE")
+exec 2>&1
+
+log "================================================================================"
+log "Log file initialized: $LOG_FILE"
+log "================================================================================"
+log ""
+
+################################################################################
+# VALIDATE DEPENDENCIES
+################################################################################
+
+log "Validating dependencies..."
+
+BIN_DIR="$PROJECT_ROOT/blockchain_network/binaries/bin"
+if [[ -d "$BIN_DIR" ]]; then
+  export PATH="$BIN_DIR:$PATH"
+  log "  Added $BIN_DIR to PATH"
+fi
+
+if ! command -v fabric-ca-client >/dev/null 2>&1; then
+  error "fabric-ca-client not found in PATH. Expected: $BIN_DIR"
+fi
+success "  fabric-ca-client found"
+
+if ! command -v docker >/dev/null 2>&1; then
+  error "docker is required but not found in PATH"
+fi
+success "  docker found"
+log ""
+
+################################################################################
+# SETUP DIRECTORIES
+################################################################################
+
+log "Setting up directory structure..."
+
+ORG_ROOT="$PROJECT_ROOT/blockchain_network/organizations"
+FABRIC_CA_ROOT="$ORG_ROOT/fabric-ca"
+ORDERER_ORGS_ROOT="$ORG_ROOT/ordererOrganizations"
+PEER_ORGS_ROOT="$ORG_ROOT/peerOrganizations"
+
+ORDERER_DOMAIN="example.com"
+ORDERER_CA_CONTAINER="ca.orderer.example.com"
+ORDERER_CA_NAME="ca-orderer"
+ORDERER_CA_PORT=7054
+
+log "  ORG_ROOT: $ORG_ROOT"
+log "  FABRIC_CA_ROOT: $FABRIC_CA_ROOT"
+log "  ORDERER_ORGS_ROOT: $ORDERER_ORGS_ROOT"
+log "  PEER_ORGS_ROOT: $PEER_ORGS_ROOT"
+
+if [[ ! -d "$ORG_ROOT" ]]; then
+  warn "Organizations directory missing; creating: $ORG_ROOT"
+  mkdir -p "$ORG_ROOT"
+fi
+success "  Organizations directory ready"
+log ""
+
+################################################################################
+# VALIDATE CLEAN STATE - REJECT DIRTY SYSTEMS
+################################################################################
+
+log "Validating clean state (no partial crypto)..."
+
+# Check orderer organization MSP - MUST NOT EXIST
+if [[ -d "$ORDERER_ORGS_ROOT/example.com/msp" ]] && [[ -f "$ORDERER_ORGS_ROOT/example.com/msp/config.yaml" ]]; then
+  error "DIRTY STATE DETECTED: Orderer MSP already exists at $ORDERER_ORGS_ROOT/example.com/msp"
+  error "This indicates the system was not properly cleaned before bootstrap."
+  error "Run: ./fabric-scripts/master.sh clean --force"
+  error "Then: ./fabric-scripts/master.sh setup"
+  exit 1
+fi
+
+# Check peer organization MSPs - MUST NOT EXIST (at least check org1)
+if [[ -d "$PEER_ORGS_ROOT/org1.example.com/msp" ]] && [[ -f "$PEER_ORGS_ROOT/org1.example.com/msp/config.yaml" ]]; then
+  error "DIRTY STATE DETECTED: Peer MSP already exists at $PEER_ORGS_ROOT/org1.example.com/msp"
+  error "This indicates the system was not properly cleaned before bootstrap."
+  error "Run: ./fabric-scripts/master.sh clean --force"
+  error "Then: ./fabric-scripts/master.sh setup"
+  exit 1
+fi
+
+success "System is in clean state (no existing crypto)"
+log ""
+
+################################################################################
+# DIRECTORY PERMISSIONS
+################################################################################
+
+log "Validating directory permissions..."
+
+ensure_dir_writable() {
+  local dir_path="$1"
+  local create_if_missing="${2:-true}"
+
+  if [[ ! -d "$dir_path" && "$create_if_missing" == "true" ]]; then
+    if ! mkdir -p "$dir_path" 2>/dev/null; then
+      error "Cannot create: $dir_path. Try: sudo chown -R \$USER:\$USER $ORG_ROOT"
+    fi
+  fi
+
+  if [[ ! -d "$dir_path" ]]; then
+    error "Missing: $dir_path"
+  fi
+
+  local test_file="$dir_path/.write-test.$$"
+  if ! : > "$test_file" 2>/dev/null; then
+    error "Not writable: $dir_path. Try: sudo chown -R \$USER:\$USER $ORG_ROOT"
+  fi
+  rm -f "$test_file"
+}
+
+ensure_dir_writable "$FABRIC_CA_ROOT" false
+ensure_dir_writable "$ORDERER_ORGS_ROOT" true
+ensure_dir_writable "$PEER_ORGS_ROOT" true
+
+success "  All directories writable"
+log ""
+
+################################################################################
+# VALIDATE FABRIC CA CERTIFICATES
+################################################################################
+
+log "Validating CA certificates..."
+
+for org in orderer $(seq -f "org%g" 1 20); do
+  if [[ ! -d "$FABRIC_CA_ROOT/$org" ]]; then
+    error "Missing CA directory: $FABRIC_CA_ROOT/$org"
+  fi
+  if [[ ! -f "$FABRIC_CA_ROOT/$org/tls-cert.pem" ]]; then
+    error "Missing CA TLS cert: $FABRIC_CA_ROOT/$org/tls-cert.pem"
+  fi
+done
+
+success "  All CA certificates present"
+log ""
+
+################################################################################
+# VALIDATE CA CONTAINERS
+################################################################################
+
+log "Validating CA containers..."
+
+validate_container_running() {
+  local container_name="$1"
+  local expected_port="$2"
+
+  progress "Checking: $container_name"
+
+  if ! docker inspect "$container_name" >/dev/null 2>&1; then
+    error "Container not found: $container_name"
+  fi
+
+  local state
+  state="$(docker inspect -f '{{.State.Running}}' "$container_name")"
+  if [[ "$state" != "true" ]]; then
+    error "Container not running: $container_name"
+  fi
+
+  local mapped_port
+  mapped_port="$(docker port "$container_name" 2>/dev/null | awk -F: 'NR==1 {print $NF}')"
+  if [[ -z "$mapped_port" ]]; then
+    error "Unable to detect port for $container_name"
+  fi
+
+  if [[ "$mapped_port" != "$expected_port" ]]; then
+    error "Port mismatch for $container_name (expected $expected_port, got $mapped_port)"
+  fi
+
+  success "    ✓ $container_name on localhost:$mapped_port"
+}
+
+validate_container_running "$ORDERER_CA_CONTAINER" "$ORDERER_CA_PORT"
+for org_idx in $(seq 1 20); do
+  validate_container_running "ca.org${org_idx}.example.com" "$((7054 + org_idx))"
+done
+
+success "All 21 CA containers validated"
+log ""
+
+################################################################################
+# CLEANUP INCOMPLETE CRYPTO
+################################################################################
+
+log "Cleaning incomplete crypto..."
+
+is_incomplete_tls_dir() {
+  local tls_dir="$1"
+  [[ -d "$tls_dir" ]] || return 1
+  [[ -f "$tls_dir/server.crt" && -f "$tls_dir/server.key" && -f "$tls_dir/ca.crt" ]] || return 0
+  return 1
+}
+
+is_incomplete_msp_dir() {
+  local msp_dir="$1"
+  [[ -d "$msp_dir" ]] || return 1
+  [[ -d "$msp_dir/cacerts" && -n "$(find "$msp_dir/cacerts" -type f -print -quit)" ]] || return 0
+  [[ -d "$msp_dir/keystore" && -n "$(find "$msp_dir/keystore" -type f -print -quit)" ]] || return 0
+  [[ -d "$msp_dir/signcerts" && -n "$(find "$msp_dir/signcerts" -type f -print -quit)" ]] || return 0
+  return 1
+}
+
+success "State validation complete (dirty state will be rejected, not cleaned)"
+log ""
+
+################################################################################
+# HELPER FUNCTIONS
+################################################################################
+
+log "Loading helper functions..."
+
+register_identity() {
+  local output
+  if output="$(retry fabric-ca-client register "$@" 2>&1)"; then
+    echo "$output"
+    return 0
+  fi
+
+  if echo "$output" | grep -qi "already registered"; then
+    warn "Identity already registered (idempotent operation)"
+    return 0
+  fi
+
+  echo "$output"
+  return 1
+}
+
+write_node_ou_config() {
+  local msp_dir="$1"
+  local cert_file_name="$2"
+
+  mkdir -p "$msp_dir"
+  cat > "$msp_dir/config.yaml" <<EOF
+NodeOUs:
+  Enable: true
+  ClientOUIdentifier:
+    Certificate: cacerts/${cert_file_name}
+    OrganizationalUnitIdentifier: client
+  PeerOUIdentifier:
+    Certificate: cacerts/${cert_file_name}
+    OrganizationalUnitIdentifier: peer
+  AdminOUIdentifier:
+    Certificate: cacerts/${cert_file_name}
+    OrganizationalUnitIdentifier: admin
+  OrdererOUIdentifier:
+    Certificate: cacerts/${cert_file_name}
+    OrganizationalUnitIdentifier: orderer
+EOF
+}
+
+safe_replace_dir() {
+  local source_dir="$1"
+  local target_dir="$2"
+  
+  if [[ ! -d "$source_dir" ]]; then
+    error "Source dir not found: $source_dir"
+  fi
+  
+  rm -rf "$target_dir"
+  mkdir -p "$(dirname "$target_dir")"
+  mv "$source_dir" "$target_dir"
+  
+  if [[ ! -d "$target_dir" ]]; then
+    error "Failed to create: $target_dir"
+  fi
+}
+
+enroll_to_target_msp() {
+  local enroll_url="$1"
+  local ca_name="$2"
+  local ca_tls_cert="$3"
+  local target_dir="$4"
+
+  local temp_dir
+  temp_dir="$(mktemp -d "$PROJECT_ROOT/.tmp-msp-XXXXXX")" || error "Failed to create temp dir"
+  
+  if [[ ! -d "$temp_dir" ]]; then
+    error "Temp dir not created: $temp_dir"
+  fi
+  progress "Temp MSP dir: $temp_dir"
+
+  retry fabric-ca-client enroll -u "$enroll_url" --caname "$ca_name" -M "$temp_dir" --tls.certfiles "$ca_tls_cert" || {
+    error "Enrollment failed"
+  }
+  
+  if [[ ! -d "$temp_dir/msp" ]]; then
+    error "MSP not in temp: $temp_dir/msp"
+  fi
+
+  safe_replace_dir "$temp_dir" "$target_dir"
+  
+  if [[ ! -d "$target_dir/msp" ]]; then
+    error "MSP not after move: $target_dir/msp"
+  fi
+}
+
+enroll_tls_for_node() {
+  local enroll_url="$1"
+  local ca_name="$2"
+  local ca_tls_cert="$3"
+  local host1="$4"
+  local host2="$5"
+  local tls_target_dir="$6"
+
+  local temp_tls_dir
+  temp_tls_dir="$(mktemp -d "$PROJECT_ROOT/.tmp-tls-XXXXXX")" || error "Failed to create temp TLS"
+  
+  if [[ ! -d "$temp_tls_dir" ]]; then
+    error "Temp TLS dir not created: $temp_tls_dir"
+  fi
+  progress "Temp TLS dir: $temp_tls_dir"
+
+  if ! retry fabric-ca-client enroll -u "$enroll_url" --caname "$ca_name" -M "$temp_tls_dir" --enrollment.profile tls --csr.hosts "$host1" --csr.hosts "$host2" --tls.certfiles "$ca_tls_cert"; then
+    error "TLS enrollment failed for $host1"
+    rm -rf "$temp_tls_dir"
+  fi
+
+  local cert_file key_file ca_file
+  cert_file="$(find "$temp_tls_dir/signcerts" -type f | head -n1 || true)"
+  key_file="$(find "$temp_tls_dir/keystore" -type f | head -n1 || true)"
+  ca_file="$(find "$temp_tls_dir/tlscacerts" -type f | head -n1 || true)"
+
+  if [[ -z "$cert_file" || -z "$key_file" || -z "$ca_file" ]]; then
+    error "TLS incomplete for $host1"
+    rm -rf "$temp_tls_dir"
+  fi
+
+  rm -rf "$tls_target_dir"
+  mkdir -p "$tls_target_dir"
+  cp "$cert_file" "$tls_target_dir/server.crt"
+  cp "$key_file" "$tls_target_dir/server.key"
+  cp "$ca_file" "$tls_target_dir/ca.crt"
+
+  if [[ ! -f "$tls_target_dir/server.crt" || ! -f "$tls_target_dir/server.key" || ! -f "$tls_target_dir/ca.crt" ]]; then
+    error "TLS files not found after copy"
+    rm -rf "$temp_tls_dir"
+  fi
+
+  rm -rf "$temp_tls_dir"
+  success "TLS enrollment complete"
+}
+
+success "Helper functions loaded"
+log ""
+
+################################################################################
+# BOOTSTRAP ORDERER ORGANIZATION
+################################################################################
+
+echo "======================================================================"
+echo ">>> STARTING ORDERER ORGANIZATION BOOTSTRAP"
+echo "======================================================================"
+log ""
+
+log "Step 1: Enrolling Orderer CA admin"
+ORDERER_ORG_DIR="$ORDERER_ORGS_ROOT/$ORDERER_DOMAIN"
+mkdir -p "$ORDERER_ORG_DIR"
+export FABRIC_CA_CLIENT_HOME="$ORDERER_ORG_DIR"
+
+ORDERER_CA_TLS_CERT="$FABRIC_CA_ROOT/orderer/ca-cert.pem"
+if [[ ! -f "$ORDERER_CA_TLS_CERT" ]]; then
+  error "Orderer CA TLS cert not found: $ORDERER_CA_TLS_CERT"
+fi
+
+progress "Enrolling orderer bootstrap admin (BEFORE register)"
+retry fabric-ca-client enroll -u "https://admin:adminpw@localhost:${ORDERER_CA_PORT}" --caname "$ORDERER_CA_NAME" --tls.certfiles "$ORDERER_CA_TLS_CERT"
+
+if [[ ! -d "$ORDERER_ORG_DIR/msp" ]]; then
+  error "Orderer admin enrollment failed - MSP not created"
+fi
+
+progress "Registering orderer identities"
+register_identity \
+  --caname "$ORDERER_CA_NAME" \
+  --tls.certfiles "$ORDERER_CA_TLS_CERT" \
+  --id.name admin \
+  --id.secret adminpw \
+  --id.type admin \
+  --id.attrs "hf.Revoker=true" \
+  --id.affiliation ca.orderer > /dev/null || error "Orderer admin registration failed"
+
+if [[ ! -d "$ORDERER_ORG_DIR/msp" ]]; then
+  error "Orderer MSP not created"
+fi
+success "Orderer admin enrolled"
+
+ORDERER_CERT_FILENAME="localhost-${ORDERER_CA_PORT}-${ORDERER_CA_NAME}.pem"
+write_node_ou_config "$ORDERER_ORG_DIR/msp" "$ORDERER_CERT_FILENAME"
+mkdir -p "$ORDERER_ORG_DIR/msp/tlscacerts"
+cp "$ORDERER_CA_TLS_CERT" "$ORDERER_ORG_DIR/msp/tlscacerts/tlsca.${ORDERER_DOMAIN}-cert.pem"
+
+mkdir -p "$ORDERER_ORG_DIR/msp/admincerts"
+cp "$ORDERER_ORG_DIR/msp/signcerts"/*.pem "$ORDERER_ORG_DIR/msp/admincerts/" 2>/dev/null || true
+
+success "Orderer org MSP configured"
+log ""
+
+log "Step 2: Registering orderers (orderer1..orderer5)"
+for idx in $(seq 1 5); do
+  progress "Registering orderer$idx"
+  register_identity \
+    --caname "$ORDERER_CA_NAME" \
+    --id.name "orderer${idx}" \
+    --id.secret "orderer${idx}pw" \
+    --id.type orderer \
+    --tls.certfiles "$ORDERER_CA_TLS_CERT"
+done
+success "All orderers registered"
+log ""
+
+log "Step 3: Enrolling orderer identities (MSP + TLS)"
+for idx in $(seq 1 5); do
+  ORDERER_HOST="orderer${idx}.${ORDERER_DOMAIN}"
+  ORDERER_DIR="$ORDERER_ORG_DIR/orderers/$ORDERER_HOST"
+
+  progress "Processing orderer${idx}/5"
+
+  progress "  Enrolling MSP"
+  enroll_to_target_msp \
+    "https://orderer${idx}:orderer${idx}pw@localhost:${ORDERER_CA_PORT}" \
+    "$ORDERER_CA_NAME" \
+    "$ORDERER_CA_TLS_CERT" \
+    "$ORDERER_DIR/msp"
+
+  if [[ ! -f "$ORDERER_DIR/msp/keystore"/* ]]; then
+    error "Orderer $idx MSP keystore empty"
+  fi
+
+  cp "$ORDERER_ORG_DIR/msp/config.yaml" "$ORDERER_DIR/msp/config.yaml"
+  mkdir -p "$ORDERER_DIR/msp/tlscacerts"
+  cp "$ORDERER_CA_TLS_CERT" "$ORDERER_DIR/msp/tlscacerts/tlsca.${ORDERER_DOMAIN}-cert.pem"
+
+  mkdir -p "$ORDERER_DIR/msp/admincerts"
+  cp "$ORDERER_ORG_DIR/msp/signcerts"/*.pem "$ORDERER_DIR/msp/admincerts/" 2>/dev/null || true
+
+  progress "  Enrolling TLS"
+  enroll_tls_for_node \
+    "https://orderer${idx}:orderer${idx}pw@localhost:${ORDERER_CA_PORT}" \
+    "$ORDERER_CA_NAME" \
+    "$ORDERER_CA_TLS_CERT" \
+    "$ORDERER_HOST" \
+    "localhost" \
+    "$ORDERER_DIR/tls"
+
+  # Validate
+  if [[ ! -f "$ORDERER_DIR/msp/signcerts"/* ]]; then
+    error "Orderer $idx MSP signcerts missing"
+  fi
+  if [[ ! -f "$ORDERER_DIR/tls/server.crt" || ! -f "$ORDERER_DIR/tls/server.key" ]]; then
+    error "Orderer $idx TLS missing"
+  fi
+
+  success "  orderer${idx} complete ✓"
+done
+
+success "All orderer identities enrolled"
+log ""
+
+################################################################################
+# BOOTSTRAP PEER ORGANIZATIONS
+################################################################################
+
+echo "======================================================================"
+echo ">>> PEER ORGANIZATIONS BOOTSTRAP (org1..org20)"
+echo "======================================================================"
+log ""
+
+for org_idx in $(seq 1 20); do
+  ORG_NAME="org${org_idx}"
+  ORG_DOMAIN="${ORG_NAME}.example.com"
+  CA_NAME="ca-${ORG_NAME}"
+  CA_PORT="$((7054 + org_idx))"
+  CA_TLS_CERT="$FABRIC_CA_ROOT/${ORG_NAME}/ca-cert.pem"
+  ORG_DIR="$PEER_ORGS_ROOT/$ORG_DOMAIN"
+  PEER_HOST="peer0.${ORG_DOMAIN}"
+
+  echo "======================================================================"
+  echo ">>> ORGANIZATION $org_idx/20: $ORG_NAME"
+  echo "======================================================================"
+  log ""
+
+  # Pre-org validation
+  if [[ ! -f "$CA_TLS_CERT" ]]; then
+    error "$ORG_NAME CA TLS cert missing: $CA_TLS_CERT"
+  fi
+
+  log "Step 1: Enroll CA admin"
+  mkdir -p "$ORG_DIR"
+  export FABRIC_CA_CLIENT_HOME="$ORG_DIR"
+
+  progress "Enrolling $ORG_NAME bootstrap admin (BEFORE register)"
+  retry fabric-ca-client enroll -u "https://admin:adminpw@localhost:${CA_PORT}" --caname "$CA_NAME" --tls.certfiles "$CA_TLS_CERT"
+
+  if [[ ! -d "$ORG_DIR/msp" ]]; then
+    error "$ORG_NAME admin enrollment failed - MSP not created"
+  fi
+
+  progress "Registering $ORG_NAME admin identity"
+  register_identity \
+    --caname "$CA_NAME" \
+    --tls.certfiles "$CA_TLS_CERT" \
+    --id.name admin \
+    --id.secret adminpw \
+    --id.type admin \
+    --id.attrs "hf.Revoker=true" \
+    --id.affiliation "ca.$ORG_NAME" > /dev/null || error "Organization $ORG_NAME admin registration failed"
+  success "  $ORG_NAME admin enrolled ✓"
+  log ""
+
+  log "Step 2: Configure org MSP"
+  ORG_CERT_FILENAME="localhost-${CA_PORT}-${CA_NAME}.pem"
+  write_node_ou_config "$ORG_DIR/msp" "$ORG_CERT_FILENAME"
+  success "  Org MSP configured ✓"
+  log ""
+
+  log "Step 3: Register identities"
+  progress "Register peer0"
+  register_identity \
+    --caname "$CA_NAME" \
+    --id.name peer0 \
+    --id.secret peer0pw \
+    --id.type peer \
+    --tls.certfiles "$CA_TLS_CERT"
+
+  progress "Register user1"
+  register_identity \
+    --caname "$CA_NAME" \
+    --id.name user1 \
+    --id.secret user1pw \
+    --id.type client \
+    --tls.certfiles "$CA_TLS_CERT"
+
+  progress "Register ${ORG_NAME}admin"
+  register_identity \
+    --caname "$CA_NAME" \
+    --id.name "${ORG_NAME}admin" \
+    --id.secret "${ORG_NAME}adminpw" \
+    --id.type admin \
+    --tls.certfiles "$CA_TLS_CERT"
+  success "  Identities registered ✓"
+  log ""
+
+  log "Step 4: Enroll identities"
+  progress "Enroll peer0 MSP"
+  enroll_to_target_msp \
+    "https://peer0:peer0pw@localhost:${CA_PORT}" \
+    "$CA_NAME" \
+    "$CA_TLS_CERT" \
+    "$ORG_DIR/peers/${PEER_HOST}/msp"
+  cp "$ORG_DIR/msp/config.yaml" "$ORG_DIR/peers/${PEER_HOST}/msp/config.yaml"
+
+  progress "Enroll peer0 TLS"
+  enroll_tls_for_node \
+    "https://peer0:peer0pw@localhost:${CA_PORT}" \
+    "$CA_NAME" \
+    "$CA_TLS_CERT" \
+    "$PEER_HOST" \
+    "localhost" \
+    "$ORG_DIR/peers/${PEER_HOST}/tls"
+
+  progress "Enroll org admin MSP"
+  enroll_to_target_msp \
+    "https://${ORG_NAME}admin:${ORG_NAME}adminpw@localhost:${CA_PORT}" \
+    "$CA_NAME" \
+    "$CA_TLS_CERT" \
+    "$ORG_DIR/users/Admin@${ORG_DOMAIN}/msp"
+  cp "$ORG_DIR/msp/config.yaml" "$ORG_DIR/users/Admin@${ORG_DOMAIN}/msp/config.yaml"
+
+  progress "Enroll user1 MSP"
+  enroll_to_target_msp \
+    "https://user1:user1pw@localhost:${CA_PORT}" \
+    "$CA_NAME" \
+    "$CA_TLS_CERT" \
+    "$ORG_DIR/users/User1@${ORG_DOMAIN}/msp"
+  cp "$ORG_DIR/msp/config.yaml" "$ORG_DIR/users/User1@${ORG_DOMAIN}/msp/config.yaml"
+
+  mkdir -p "$ORG_DIR/msp/tlscacerts"
+  cp "$CA_TLS_CERT" "$ORG_DIR/msp/tlscacerts/ca.crt"
+
+  mkdir -p "$ORG_DIR/peers/${PEER_HOST}/msp/tlscacerts"
+  cp "$CA_TLS_CERT" "$ORG_DIR/peers/${PEER_HOST}/msp/tlscacerts/ca.crt"
+
+  mkdir -p "$ORG_DIR/msp/admincerts"
+  cp "$ORG_DIR/msp/signcerts"/*.pem "$ORG_DIR/msp/admincerts/" 2>/dev/null || true
+
+  mkdir -p "$ORG_DIR/peers/${PEER_HOST}/msp/admincerts"
+  cp "$ORG_DIR/msp/signcerts"/*.pem "$ORG_DIR/peers/${PEER_HOST}/msp/admincerts/" 2>/dev/null || true
+
+  success "  Identities enrolled ✓"
+  log ""
+
+  log "Step 5: Validate crypto"
+  # POST-ORG VALIDATION
+  if [[ ! -f "$ORG_DIR/peers/${PEER_HOST}/tls/server.crt" ]]; then
+    error "$ORG_NAME TLS server.crt missing"
+  fi
+  if [[ ! -f "$ORG_DIR/peers/${PEER_HOST}/tls/server.key" ]]; then
+    error "$ORG_NAME TLS server.key missing"
+  fi
+  if [[ ! -f "$ORG_DIR/peers/${PEER_HOST}/tls/ca.crt" ]]; then
+    error "$ORG_NAME TLS ca.crt missing"
+  fi
+  if [[ ! -d "$ORG_DIR/msp/keystore" ]] || [[ -z "$(find "$ORG_DIR/msp/keystore" -type f)" ]]; then
+    error "$ORG_NAME MSP keystore empty"
+  fi
+  if [[ ! -d "$ORG_DIR/peers/${PEER_HOST}/msp/signcerts" ]] || [[ -z "$(find "$ORG_DIR/peers/${PEER_HOST}/msp/signcerts" -type f)" ]]; then
+    error "$ORG_NAME signcerts missing"
+  fi
+
+  success "  Crypto validated ✓"
+  echo ">>> COMPLETED $ORG_NAME (org $org_idx/20) - SUCCESS"
+  log ""
+done
+
+################################################################################
+# FINAL VALIDATION
+################################################################################
+
+echo "======================================================================"
+echo ">>> FINAL VALIDATION"
+echo "======================================================================"
+log ""
+
+log "Validating all 20 peer organizations..."
+
+for org_idx in $(seq 1 20); do
+  ORG_NAME="org${org_idx}"
+  ORG_DOMAIN="${ORG_NAME}.example.com"
+  ORG_DIR="$PEER_ORGS_ROOT/$ORG_DOMAIN"
+
+  if [[ ! -d "$ORG_DIR" ]]; then
+    error "$ORG_NAME directory missing"
+  fi
+  if [[ ! -d "$ORG_DIR/msp" ]]; then
+    error "$ORG_NAME MSP missing"
+  fi
+  if [[ ! -d "$ORG_DIR/peers/peer0.$ORG_DOMAIN/msp" ]]; then
+    error "$ORG_NAME peer MSP missing"
+  fi
+  if [[ ! -d "$ORG_DIR/peers/peer0.$ORG_DOMAIN/tls" ]]; then
+    error "$ORG_NAME peer TLS missing"
+  fi
+
+  success "  ✓ $ORG_NAME validated"
+done
+
+success "All peer organizations validated ✓"
+log ""
+
+log "Validating orderer organization..."
+if [[ ! -d "$ORDERER_ORG_DIR" ]]; then
+  error "Orderer org directory missing"
+fi
+
+for idx in $(seq 1 5); do
+  ORDERER_HOST="orderer${idx}.$ORDERER_DOMAIN"
+  if [[ ! -d "$ORDERER_ORG_DIR/orderers/$ORDERER_HOST/msp" ]]; then
+    error "Orderer $idx MSP missing"
+  fi
+  if [[ ! -d "$ORDERER_ORG_DIR/orderers/$ORDERER_HOST/tls" ]]; then
+    error "Orderer $idx TLS missing"
+  fi
+  success "  ✓ orderer$idx validated"
+done
+
+success "Orderer organization validated ✓"
+log ""
+
+################################################################################
+# FINAL SUCCESS
+################################################################################
+
+echo "======================================================================"
+echo ">>> BOOTSTRAP COMPLETED SUCCESSFULLY ✓"
+echo "======================================================================"
+log ""
+
+log "Bootstrap Summary:"
+log "  ✓ Orderer organization: 1"
+log "  ✓ Orderer nodes: 5 (orderer1..orderer5)"
+log "  ✓ Peer organizations: 20 (org1..org20)"
+log "  ✓ Total CAs: 21"
+log ""
+
+log "Identity locations:"
+log "  Orderer: $ORDERER_ORG_DIR/orderers"
+log "  Peers: $PEER_ORGS_ROOT"
+log ""
+
+log "End time: $(date)"
+log "Log file: $LOG_FILE"
+log ""
+
+success "BOOTSTRAP COMPLETE - READY FOR CHANNEL CREATION"
+echo ""
+

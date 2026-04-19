@@ -1,0 +1,10 @@
+guides/
+node_modules/
+dist/
+.nyc_output
+coverage/
+*.log
+*.tmp
+*.bak
+*.swp
+.DS_Store

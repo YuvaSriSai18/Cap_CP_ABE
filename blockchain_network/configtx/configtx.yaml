@@ -1,0 +1,728 @@
+# Copyright IBM Corp. All Rights Reserved.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+
+---
+################################################################################
+#
+#   Section: Organizations
+#
+#   - This section defines the different organizational identities which will
+#   be referenced later in the configuration.
+#
+################################################################################
+Organizations:
+  - &OrdererOrg
+    Name: OrdererMSP
+    ID: OrdererMSP
+    MSPDir: ../organizations/ordererOrganizations/example.com/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('OrdererMSP.member')"
+      Writers:
+        Type: Signature
+        Rule: "OR('OrdererMSP.member')"
+      Admins:
+        Type: Signature
+        Rule: "OR('OrdererMSP.admin')"
+    OrdererEndpoints:
+      - orderer1.example.com:7050
+      - orderer2.example.com:8050
+      - orderer3.example.com:9050
+      - orderer4.example.com:10050
+      - orderer5.example.com:11050
+  - &Org1
+    # DefaultOrg defines the organization which is used in the sampleconfig
+    # of the fabric.git development environment
+    Name: Org1MSP
+    # ID to load the MSP definition as
+    ID: Org1MSP
+    MSPDir: ../organizations/peerOrganizations/org1.example.com/msp
+    # Policies defines the set of policies at this level of the config tree
+    # For organization policies, their canonical path is usually
+    #   /Channel/<Application|Orderer>/<OrgName>/<PolicyName>
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Org1MSP.admin', 'Org1MSP.peer', 'Org1MSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Org1MSP.admin', 'Org1MSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Org1MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Org1MSP.member')"
+    AnchorPeers:
+      - Host: peer0.org1.example.com
+        Port: 7051
+  - &Org2
+    # DefaultOrg defines the organization which is used in the sampleconfig
+    # of the fabric.git development environment
+    Name: Org2MSP
+    # ID to load the MSP definition as
+    ID: Org2MSP
+    MSPDir: ../organizations/peerOrganizations/org2.example.com/msp
+    # Policies defines the set of policies at this level of the config tree
+    # For organization policies, their canonical path is usually
+    #   /Channel/<Application|Orderer>/<OrgName>/<PolicyName>
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Org2MSP.admin', 'Org2MSP.peer', 'Org2MSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Org2MSP.admin', 'Org2MSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Org2MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Org2MSP.member')"
+    AnchorPeers:
+      - Host: peer0.org2.example.com
+        Port: 7051
+  - &Org3
+    Name: Org3MSP
+    ID: Org3MSP
+    MSPDir: ../organizations/peerOrganizations/org3.example.com/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Org3MSP.admin', 'Org3MSP.peer', 'Org3MSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Org3MSP.admin', 'Org3MSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Org3MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Org3MSP.member')"
+    AnchorPeers:
+      - Host: peer0.org3.example.com
+        Port: 7051
+  - &Org4
+    Name: Org4MSP
+    ID: Org4MSP
+    MSPDir: ../organizations/peerOrganizations/org4.example.com/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Org4MSP.admin', 'Org4MSP.peer', 'Org4MSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Org4MSP.admin', 'Org4MSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Org4MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Org4MSP.member')"
+    AnchorPeers:
+      - Host: peer0.org4.example.com
+        Port: 7051
+  - &Org5
+    Name: Org5MSP
+    ID: Org5MSP
+    MSPDir: ../organizations/peerOrganizations/org5.example.com/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Org5MSP.admin', 'Org5MSP.peer', 'Org5MSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Org5MSP.admin', 'Org5MSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Org5MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Org5MSP.member')"
+    AnchorPeers:
+      - Host: peer0.org5.example.com
+        Port: 7051
+  - &Org6
+    Name: Org6MSP
+    ID: Org6MSP
+    MSPDir: ../organizations/peerOrganizations/org6.example.com/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Org6MSP.admin', 'Org6MSP.peer', 'Org6MSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Org6MSP.admin', 'Org6MSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Org6MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Org6MSP.member')"
+    AnchorPeers:
+      - Host: peer0.org6.example.com
+        Port: 7051
+  - &Org7
+    Name: Org7MSP
+    ID: Org7MSP
+    MSPDir: ../organizations/peerOrganizations/org7.example.com/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Org7MSP.admin', 'Org7MSP.peer', 'Org7MSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Org7MSP.admin', 'Org7MSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Org7MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Org7MSP.member')"
+    AnchorPeers:
+      - Host: peer0.org7.example.com
+        Port: 7051
+  - &Org8
+    Name: Org8MSP
+    ID: Org8MSP
+    MSPDir: ../organizations/peerOrganizations/org8.example.com/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Org8MSP.admin', 'Org8MSP.peer', 'Org8MSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Org8MSP.admin', 'Org8MSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Org8MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Org8MSP.member')"
+    AnchorPeers:
+      - Host: peer0.org8.example.com
+        Port: 7051
+  - &Org9
+    Name: Org9MSP
+    ID: Org9MSP
+    MSPDir: ../organizations/peerOrganizations/org9.example.com/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Org9MSP.admin', 'Org9MSP.peer', 'Org9MSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Org9MSP.admin', 'Org9MSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Org9MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Org9MSP.member')"
+    AnchorPeers:
+      - Host: peer0.org9.example.com
+        Port: 7051
+  - &Org10
+    Name: Org10MSP
+    ID: Org10MSP
+    MSPDir: ../organizations/peerOrganizations/org10.example.com/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Org10MSP.admin', 'Org10MSP.peer', 'Org10MSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Org10MSP.admin', 'Org10MSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Org10MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Org10MSP.member')"
+    AnchorPeers:
+      - Host: peer0.org10.example.com
+        Port: 7051
+  - &Org11
+    Name: Org11MSP
+    ID: Org11MSP
+    MSPDir: ../organizations/peerOrganizations/org11.example.com/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Org11MSP.admin', 'Org11MSP.peer', 'Org11MSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Org11MSP.admin', 'Org11MSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Org11MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Org11MSP.member')"
+    AnchorPeers:
+      - Host: peer0.org11.example.com
+        Port: 7051
+  - &Org12
+    Name: Org12MSP
+    ID: Org12MSP
+    MSPDir: ../organizations/peerOrganizations/org12.example.com/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Org12MSP.admin', 'Org12MSP.peer', 'Org12MSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Org12MSP.admin', 'Org12MSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Org12MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Org12MSP.member')"
+    AnchorPeers:
+      - Host: peer0.org12.example.com
+        Port: 7051
+  - &Org13
+    Name: Org13MSP
+    ID: Org13MSP
+    MSPDir: ../organizations/peerOrganizations/org13.example.com/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Org13MSP.admin', 'Org13MSP.peer', 'Org13MSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Org13MSP.admin', 'Org13MSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Org13MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Org13MSP.member')"
+    AnchorPeers:
+      - Host: peer0.org13.example.com
+        Port: 7051
+  - &Org14
+    Name: Org14MSP
+    ID: Org14MSP
+    MSPDir: ../organizations/peerOrganizations/org14.example.com/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Org14MSP.admin', 'Org14MSP.peer', 'Org14MSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Org14MSP.admin', 'Org14MSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Org14MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Org14MSP.member')"
+    AnchorPeers:
+      - Host: peer0.org14.example.com
+        Port: 7051
+  - &Org15
+    Name: Org15MSP
+    ID: Org15MSP
+    MSPDir: ../organizations/peerOrganizations/org15.example.com/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Org15MSP.admin', 'Org15MSP.peer', 'Org15MSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Org15MSP.admin', 'Org15MSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Org15MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Org15MSP.member')"
+    AnchorPeers:
+      - Host: peer0.org15.example.com
+        Port: 7051
+  - &Org16
+    Name: Org16MSP
+    ID: Org16MSP
+    MSPDir: ../organizations/peerOrganizations/org16.example.com/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Org16MSP.admin', 'Org16MSP.peer', 'Org16MSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Org16MSP.admin', 'Org16MSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Org16MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Org16MSP.member')"
+    AnchorPeers:
+      - Host: peer0.org16.example.com
+        Port: 7051
+  - &Org17
+    Name: Org17MSP
+    ID: Org17MSP
+    MSPDir: ../organizations/peerOrganizations/org17.example.com/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Org17MSP.admin', 'Org17MSP.peer', 'Org17MSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Org17MSP.admin', 'Org17MSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Org17MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Org17MSP.member')"
+    AnchorPeers:
+      - Host: peer0.org17.example.com
+        Port: 7051
+  - &Org18
+    Name: Org18MSP
+    ID: Org18MSP
+    MSPDir: ../organizations/peerOrganizations/org18.example.com/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Org18MSP.admin', 'Org18MSP.peer', 'Org18MSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Org18MSP.admin', 'Org18MSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Org18MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Org18MSP.member')"
+    AnchorPeers:
+      - Host: peer0.org18.example.com
+        Port: 7051
+  - &Org19
+    Name: Org19MSP
+    ID: Org19MSP
+    MSPDir: ../organizations/peerOrganizations/org19.example.com/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Org19MSP.admin', 'Org19MSP.peer', 'Org19MSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Org19MSP.admin', 'Org19MSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Org19MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Org19MSP.member')"
+    AnchorPeers:
+      - Host: peer0.org19.example.com
+        Port: 7051
+  - &Org20
+    Name: Org20MSP
+    ID: Org20MSP
+    MSPDir: ../organizations/peerOrganizations/org20.example.com/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('Org20MSP.admin', 'Org20MSP.peer', 'Org20MSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('Org20MSP.admin', 'Org20MSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('Org20MSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('Org20MSP.member')"
+    AnchorPeers:
+      - Host: peer0.org20.example.com
+        Port: 7051
+################################################################################
+#
+#   SECTION: Capabilities
+#
+#   - This section defines the capabilities of fabric network. This is a new
+#   concept as of v1.1.0 and should not be utilized in mixed networks with
+#   v1.0.x peers and orderers.  Capabilities define features which must be
+#   present in a fabric binary for that binary to safely participate in the
+#   fabric network.  For instance, if a new MSP type is added, newer binaries
+#   might recognize and validate the signatures from this type, while older
+#   binaries without this support would be unable to validate those
+#   transactions.  This could lead to different versions of the fabric binaries
+#   having different world states.  Instead, defining a capability for a channel
+#   informs those binaries without this capability that they must cease
+#   processing transactions until they have been upgraded.  For v1.0.x if any
+#   capabilities are defined (including a map with all capabilities turned off)
+#   then the v1.0.x peer will deliberately crash.
+#
+################################################################################
+Capabilities:
+  # Channel capabilities apply to both the orderers and the peers and must be
+  # supported by both.
+  # Set the value of the capability to true to require it.
+  Channel: &ChannelCapabilities
+    # V2_0 capability ensures that orderers and peers behave according
+    # to v2.0 channel capabilities. Orderers and peers from
+    # prior releases would behave in an incompatible way, and are therefore
+    # not able to participate in channels at v2.0 capability.
+    # Prior to enabling V2.0 channel capabilities, ensure that all
+    # orderers and peers on a channel are at v2.0.0 or later.
+    V2_0: true
+  # Orderer capabilities apply only to the orderers, and may be safely
+  # used with prior release peers.
+  # Set the value of the capability to true to require it.
+  Orderer: &OrdererCapabilities
+    # V2_0 orderer capability ensures that orderers behave according
+    # to v2.0 orderer capabilities. Orderers from
+    # prior releases would behave in an incompatible way, and are therefore
+    # not able to participate in channels at v2.0 orderer capability.
+    # Prior to enabling V2.0 orderer capabilities, ensure that all
+    # orderers on channel are at v2.0.0 or later.
+    V2_0: true
+  # Application capabilities apply only to the peer network, and may be safely
+  # used with prior release orderers.
+  # Set the value of the capability to true to require it.
+  Application: &ApplicationCapabilities
+    # V2.5 for Application enables the new non-backwards compatible
+    # features of fabric v2.5, namely the ability to purge private data.
+    # Prior to enabling V2.5 application capabilities, ensure that all
+    # peers on a channel are at v2.5.0 or later.
+    V2_5: true
+################################################################################
+#
+#   SECTION: Application
+#
+#   - This section defines the values to encode into a config transaction or
+#   genesis block for application related parameters
+#
+################################################################################
+Application: &ApplicationDefaults
+  # Organizations is the list of orgs which are defined as participants on
+  # the application side of the network
+  Organizations:
+  # Policies defines the set of policies at this level of the config tree
+  # For Application policies, their canonical path is
+  #   /Channel/Application/<PolicyName>
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "ANY Admins"
+    LifecycleEndorsement:
+      Type: ImplicitMeta
+      Rule: "ANY Endorsement"
+    Endorsement:
+      Type: ImplicitMeta
+      Rule: "ANY Endorsement"
+  Capabilities:
+    <<: *ApplicationCapabilities
+################################################################################
+#
+#   SECTION: Orderer
+#
+#   - This section defines the values to encode into a config transaction or
+#   genesis block for orderer related parameters
+#
+################################################################################
+Orderer: &OrdererDefaults
+  # Addresses used to be the list of orderer addresses that clients and peers
+  # could connect to.  However, this does not allow clients to associate orderer
+  # addresses and orderer organizations which can be useful for things such
+  # as TLS validation.  The preferred way to specify orderer addresses is now
+  # to include the OrdererEndpoints item in your org definition
+  Addresses:
+    - orderer.example.com:7050
+  # Batch Timeout: The amount of time to wait before creating a batch
+  BatchTimeout: 2s
+  # Batch Size: Controls the number of messages batched into a block
+  BatchSize:
+    # Max Message Count: The maximum number of messages to permit in a batch
+    MaxMessageCount: 10
+    # Absolute Max Bytes: The absolute maximum number of bytes allowed for
+    # the serialized messages in a batch.
+    AbsoluteMaxBytes: 99 MB
+    # Preferred Max Bytes: The preferred maximum number of bytes allowed for
+    # the serialized messages in a batch. A message larger than the preferred
+    # max bytes will result in a batch larger than preferred max bytes.
+    PreferredMaxBytes: 512 KB
+  # Organizations is the list of orgs which are defined as participants on
+  # the orderer side of the network
+  Organizations:
+  # Policies defines the set of policies at this level of the config tree
+  # For Orderer policies, their canonical path is
+  #   /Channel/Orderer/<PolicyName>
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+    # BlockValidation specifies what signatures must be included in the block
+    # from the orderer for the peer to validate it.
+    BlockValidation:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+################################################################################
+#
+#   CHANNEL
+#
+#   This section defines the values to encode into a config transaction or
+#   genesis block for channel related parameters.
+#
+################################################################################
+Channel: &ChannelDefaults
+  # Policies defines the set of policies at this level of the config tree
+  # For Channel policies, their canonical path is
+  #   /Channel/<PolicyName>
+  Policies:
+    # Who may invoke the 'Deliver' API
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    # Who may invoke the 'Broadcast' API
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    # By default, who may modify elements at this config level
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+  # Capabilities describes the channel level capabilities, see the
+  # dedicated Capabilities section elsewhere in this file for a full
+  # description
+  Capabilities:
+    <<: *ChannelCapabilities
+################################################################################
+#
+#   Profile
+#
+#   - Different configuration profiles may be encoded here to be specified
+#   as parameters to the configtxgen tool
+#
+################################################################################
+Profiles:
+  SystemChannel:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      OrdererType: etcdraft
+      EtcdRaft:
+        Consenters:
+          - Host: orderer1.example.com
+            Port: 7050
+            ClientTLSCert: ../organizations/ordererOrganizations/example.com/orderers/orderer1.example.com/tls/server.crt
+            ServerTLSCert: ../organizations/ordererOrganizations/example.com/orderers/orderer1.example.com/tls/server.crt
+          - Host: orderer2.example.com
+            Port: 8050
+            ClientTLSCert: ../organizations/ordererOrganizations/example.com/orderers/orderer2.example.com/tls/server.crt
+            ServerTLSCert: ../organizations/ordererOrganizations/example.com/orderers/orderer2.example.com/tls/server.crt
+          - Host: orderer3.example.com
+            Port: 9050
+            ClientTLSCert: ../organizations/ordererOrganizations/example.com/orderers/orderer3.example.com/tls/server.crt
+            ServerTLSCert: ../organizations/ordererOrganizations/example.com/orderers/orderer3.example.com/tls/server.crt
+          - Host: orderer4.example.com
+            Port: 10050
+            ClientTLSCert: ../organizations/ordererOrganizations/example.com/orderers/orderer4.example.com/tls/server.crt
+            ServerTLSCert: ../organizations/ordererOrganizations/example.com/orderers/orderer4.example.com/tls/server.crt
+          - Host: orderer5.example.com
+            Port: 11050
+            ClientTLSCert: ../organizations/ordererOrganizations/example.com/orderers/orderer5.example.com/tls/server.crt
+            ServerTLSCert: ../organizations/ordererOrganizations/example.com/orderers/orderer5.example.com/tls/server.crt
+      Organizations:
+        - *OrdererOrg
+      Capabilities: *OrdererCapabilities
+    Consortiums:
+      CPABEConsortium:
+        Organizations:
+          - *Org1
+          - *Org2
+          - *Org3
+          - *Org4
+          - *Org5
+          - *Org6
+          - *Org7
+          - *Org8
+          - *Org9
+          - *Org10
+          - *Org11
+          - *Org12
+          - *Org13
+          - *Org14
+          - *Org15
+          - *Org16
+          - *Org17
+          - *Org18
+          - *Org19
+          - *Org20
+  ApplicationChannel:
+    <<: *ChannelDefaults
+    Consortium: CPABEConsortium
+    Orderer:
+      <<: *OrdererDefaults
+      OrdererType: etcdraft
+      EtcdRaft:
+        Consenters:
+          - Host: orderer1.example.com
+            Port: 7050
+            ClientTLSCert: ../organizations/ordererOrganizations/example.com/orderers/orderer1.example.com/tls/server.crt
+            ServerTLSCert: ../organizations/ordererOrganizations/example.com/orderers/orderer1.example.com/tls/server.crt
+          - Host: orderer2.example.com
+            Port: 8050
+            ClientTLSCert: ../organizations/ordererOrganizations/example.com/orderers/orderer2.example.com/tls/server.crt
+            ServerTLSCert: ../organizations/ordererOrganizations/example.com/orderers/orderer2.example.com/tls/server.crt
+          - Host: orderer3.example.com
+            Port: 9050
+            ClientTLSCert: ../organizations/ordererOrganizations/example.com/orderers/orderer3.example.com/tls/server.crt
+            ServerTLSCert: ../organizations/ordererOrganizations/example.com/orderers/orderer3.example.com/tls/server.crt
+          - Host: orderer4.example.com
+            Port: 10050
+            ClientTLSCert: ../organizations/ordererOrganizations/example.com/orderers/orderer4.example.com/tls/server.crt
+            ServerTLSCert: ../organizations/ordererOrganizations/example.com/orderers/orderer4.example.com/tls/server.crt
+          - Host: orderer5.example.com
+            Port: 11050
+            ClientTLSCert: ../organizations/ordererOrganizations/example.com/orderers/orderer5.example.com/tls/server.crt
+            ServerTLSCert: ../organizations/ordererOrganizations/example.com/orderers/orderer5.example.com/tls/server.crt
+      Organizations:
+        - *OrdererOrg
+      Capabilities: *OrdererCapabilities
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *Org1
+        - *Org2
+        - *Org3
+        - *Org4
+        - *Org5
+        - *Org6
+        - *Org7
+        - *Org8
+        - *Org9
+        - *Org10
+        - *Org11
+        - *Org12
+        - *Org13
+        - *Org14
+        - *Org15
+        - *Org16
+        - *Org17
+        - *Org18
+        - *Org19
+        - *Org20
+      Capabilities: *ApplicationCapabilities
